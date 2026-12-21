@@ -103,12 +103,16 @@ node scripts/render-og.js   # writes assets/img/og-cover.png (1200×630)
 
 ## Deployment
 
-GitHub Pages, branch `main`, root folder. The repository is self-contained (no build step). After pushing:
+GitHub Pages, branch `main`, root folder (`.nojekyll` is not required; there is no Jekyll content to skip). The repository is self-contained — no build step.
 
-```bash
-gh api -X POST repos/tlschs10038/global-format-web/pages -f 'source[branch]=main' -f 'source[path]=/'
-gh api -X PUT  repos/tlschs10038/global-format-web/pages -f 'source[branch]=main' -f 'source[path]=/'
-```
+The connected GitHub token used in this workspace has push permission but no repository-administration or Pages API scope (`gh repo create` and `POST /repos/.../pages` return 403 `Resource not accessible by integration`). Creating the repository and enabling Pages were done once through the signed-in GitHub web UI:
+
+1. **github.com/new** → owner `tlschs10038`, name `global-format-web`, Public → Create repository.
+2. `git remote add origin https://github.com/tlschs10038/global-format-web.git && git push -u origin main`
+3. **Settings → Pages** → Source: *Deploy from a branch* → Branch `main` / `/ (root)` → Save.
+4. Wait for the build (about 45 seconds) and verify `https://tlschs10038.github.io/global-format-web/` returns 200.
+
+If the token later has admin scope, the equivalent API call is `gh api -X POST repos/tlschs10038/global-format-web/pages -f 'source[branch]=main' -f 'source[path]=/'`.
 
 ## Design & privacy constraints
 
