@@ -117,6 +117,38 @@ check(
     '2026-12-28'
 );
 
+// v0.1.7 parity invariants (also covered by the live fixtures above).
+const bdRes = engine.execute('business_days', { start_date: '2026-12-21', end_date: '2026-12-31' }).result;
+check('v0.1.7 business_days inclusive + counting', bdRes.inclusive === true && bdRes.counting === 'both_endpoints_included' && bdRes.business_days_inclusive === 9);
+check(
+  'v0.1.7 country_facts UK maps to GB',
+  engine.execute('country_facts', { country_code: 'UK' }).result.country_code === 'GB'
+);
+check(
+  'v0.1.7 postal UK maps to GB',
+  engine.execute('postal_format_validate', { country_code: 'UK', postal_code: 'SW1A 1AA' }).result.country_code === 'GB'
+);
+check(
+  'v0.1.7 iban UK keeps UK with hint',
+  engine.execute('iban_format_validate', { iban: 'UK89370400440532013000' }).result.hint === 'Use ISO alpha-2 GB instead of UK.'
+);
+check(
+  'v0.1.7 phone national number hint',
+  /E\.164 needs \+ and country code/.test(engine.execute('phone_format_validate', { phone: '010-0000-0000' }).result.hint || '')
+);
+check(
+  'v0.1.7 email display-name hint',
+  engine.execute('email_format_validate', { email: 'Name <a@example.com>' }).result.hint === 'Extract the bare address before validating.'
+);
+check(
+  'v0.1.7 short disclaimer',
+  engine.VALIDATION_DISCLAIMER.length <= 160 && engine.VALIDATION_DISCLAIMER.indexOf('Format/checksum only') === 0
+);
+check(
+  'v0.1.7 business_days non-padded date normalized',
+  engine.execute('business_days', { start_date: '2026-1-5', end_date: '2026-1-10' }).result.start_date === '2026-01-05'
+);
+
 let assertionFail = 0;
 for (const a of assertions) {
   if (!a.ok) {

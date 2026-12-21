@@ -1,9 +1,11 @@
 # Global Format Tools — web
 
 **Live:** https://tlschs10038.github.io/global-format-web/
-**MCP server:** https://global-format-tools.tlschs10038.workers.dev/mcp (v0.1.5)
+**MCP server:** https://global-format-tools.tlschs10038.workers.dev/mcp (v0.1.7)
 
-A static, browser-only toolkit for seven international format checks. Each tool mirrors the live **Global Format Tools** MCP server response shape exactly — same status names, masked values, disclaimers and error messages — while running 100% client-side. No input is transmitted, logged or stored.
+A static, browser-only toolkit for seven international format checks. Each tool mirrors the live **Global Format Tools** MCP server response shape exactly — same status names, masked values, disclaimers, hints and error messages — while running 100% client-side. No input is transmitted, logged or stored.
+
+Parity is with server **v0.1.7** (data_version 2026-12-20): the shorter validator `disclaimer` (`Format/checksum only; does not verify existence, issuance, ownership or usability. Inputs are not stored; identifier responses are masked.`), `hint` fields on invalid or unsupported input (E.164 conversion for phone, bare address for `Name <a@b.com>` email, ISO alpha-2 for unsupported countries), `UK` mapped to `GB` in `country_facts` and `postal_format_validate` (IBAN reports `UK` as unsupported with a hint to use `GB`), `business_days` returning `inclusive: true` and `counting: "both_endpoints_included"`, and `business_days` dates normalized from `YYYYMMDD`, `YYYY/MM/DD`, `YYYY.MM.DD` and non-padded forms.
 
 ## Tools
 
@@ -53,9 +55,9 @@ python3 -m http.server 8080
 node tests/run-tests.js
 ```
 
-Replays **1,284 recorded live MCP `tools/call` responses** (`tests/fixtures/live-cases.json`) against `assets/js/tools.js` and requires deep JSON equality, including `isError` messages. Also runs 59 structural assertions (table sizes: 40 IBAN countries, 29 calling codes, 26 postal countries, 37 country facts; every pattern compiles; every postal country has an alpha-3 mapping).
+Replays **1,297 recorded live MCP `tools/call` responses** (`tests/fixtures/live-cases.json`, captured from v0.1.7) against `assets/js/tools.js` and requires deep JSON equality, including `isError` messages. Also runs 67 structural assertions (table sizes: 40 IBAN countries, 29 calling codes, 26 postal countries, 37 country facts; every pattern compiles; every postal country has an alpha-3 mapping; v0.1.7 hint, UK alias, inclusive business-day and short-disclaimer invariants).
 
-Current result: **1284/1284 fixtures, 59/59 assertions**.
+Current result: **1297/1297 fixtures, 67/67 assertions**.
 
 Fixtures were captured directly from the live endpoint with `tools/call` (see `scripts/build_fixtures.py`; raw probe files stay in the git-ignored `_probe/` folder). They cover:
 

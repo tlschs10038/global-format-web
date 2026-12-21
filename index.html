@@ -46,7 +46,7 @@
     "browserRequirements": "Requires JavaScript. Runs entirely client-side.",
     "isAccessibleForFree": true,
     "inLanguage": "en",
-    "softwareVersion": "0.1.5",
+    "softwareVersion": "0.1.7",
     "featureList": [
       "IBAN format and mod-97 checksum validator (40 countries)",
       "E.164 phone number format validator (29 calling codes)",
@@ -103,7 +103,7 @@
         "name": "Do the results match the Global Format Tools MCP server?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Each tool mirrors the live server (global-format-tools v0.1.5, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,284 recorded MCP responses and requires an exact match."
+          "text": "Yes. Each tool mirrors the live server (global-format-tools v0.1.7, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,297 recorded MCP responses and requires an exact match."
         }
       },
       {
@@ -157,7 +157,7 @@
         </svg>
         <span class="brand-text">
           <span class="brand-name">Global Format Tools</span>
-          <span class="brand-tag">MCP v0.1.5 parity</span>
+          <span class="brand-tag">MCP v0.1.7 parity</span>
         </span>
       </a>
       <nav class="top-nav" aria-label="Primary">
@@ -349,7 +349,7 @@
                   <button type="button" class="btn" data-action="sample">Sample</button>
                   <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
                 </div>
-                <p class="hint" id="postal-hint">Country code: ISO alpha-2 (US) or alpha-3 (USA) for the 26 supported countries. Code and country are trimmed and uppercased.</p>
+                <p class="hint" id="postal-hint">Country code: ISO alpha-2 (US) or alpha-3 (USA) for the 26 supported countries; UK is treated as GB. Code and country are trimmed and uppercased.</p>
               </form>
               <div class="result" data-result data-tone="idle">
                 <div class="result-head">
@@ -534,7 +534,7 @@
                     <button type="button" class="btn" data-action="sample">Sample</button>
                     <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
                   </div>
-                  <p class="hint" id="country-hint">ISO alpha-2 (KR) or alpha-3 (KOR). Up to 3 characters; numeric codes are not supported.</p>
+                  <p class="hint" id="country-hint">ISO alpha-2 (KR) or alpha-3 (KOR); UK is treated as GB. Up to 3 characters; numeric codes are not supported.</p>
                 </div>
               </form>
               <div class="result" data-result data-tone="idle">
@@ -598,7 +598,7 @@
                   <button type="button" class="btn" data-action="sample">Sample</button>
                   <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
                 </div>
-                <p class="hint" id="bd-hint">Dates are sent as YYYY-MM-DD. Add mode accepts an integer from −366 to 366. The range limit is 3,660 days.</p>
+                <p class="hint" id="bd-hint">Dates are sent as YYYY-MM-DD; both dates are counted (inclusive). Add mode accepts an integer from −366 to 366. The range limit is 3,660 days.</p>
               </form>
               <div class="result" data-result data-tone="idle">
                 <div class="result-head">
@@ -642,7 +642,7 @@
             </div>
             <ul class="mcp-facts" role="list">
               <li><span class="fact-k">Protocol</span><span class="fact-v">MCP Streamable HTTP · JSON-RPC 2.0 · stateless</span></li>
-              <li><span class="fact-k">Server</span><span class="fact-v">global-format-tools v0.1.5 · 7 read-only tools</span></li>
+              <li><span class="fact-k">Server</span><span class="fact-v">global-format-tools v0.1.7 · 7 read-only tools</span></li>
               <li><span class="fact-k">Access</span><span class="fact-v">Free · no authentication · no API key</span></li>
               <li><span class="fact-k">Privacy</span><span class="fact-v">Inputs are not stored; identifier responses are masked</span></li>
             </ul>
@@ -767,7 +767,7 @@
           </details>
           <details>
             <summary>Do the results match the Global Format Tools MCP server?</summary>
-            <div class="faq-answer"><p>Yes. Each tool mirrors the live server (global-format-tools v0.1.5, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,284 recorded MCP responses and requires an exact match.</p></div>
+            <div class="faq-answer"><p>Yes. Each tool mirrors the live server (global-format-tools v0.1.7, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,297 recorded MCP responses and requires an exact match.</p></div>
           </details>
           <details>
             <summary>Why is the value shown with asterisks?</summary>
@@ -794,7 +794,7 @@
     <div class="wrap footer-grid">
       <div class="footer-brand">
         <p class="footer-name">Global Format Tools</p>
-        <p class="footer-blurb">Browser-local format and checksum validators with exact parity to the Global Format Tools MCP server (v0.1.5).</p>
+        <p class="footer-blurb">Browser-local format and checksum validators with exact parity to the Global Format Tools MCP server (v0.1.7).</p>
       </div>
       <nav class="footer-nav" aria-label="Footer">
         <a href="#toolkit">Toolkit</a>

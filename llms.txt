@@ -1,6 +1,6 @@
 # Global Format Tools
 
-> Free browser-local validators for international formats and checksums: IBAN, E.164 phone numbers, postal codes, email addresses, ISIN/LEI/GTIN/ISBN identifiers, ISO country facts and business days. The site mirrors the live Global Format Tools MCP server (v0.1.5, data_version 2026-12-20) and runs 100% client-side with no input stored or transmitted.
+> Free browser-local validators for international formats and checksums: IBAN, E.164 phone numbers, postal codes, email addresses, ISIN/LEI/GTIN/ISBN identifiers, ISO country facts and business days. The site mirrors the live Global Format Tools MCP server (v0.1.7, data_version 2026-12-20) and runs 100% client-side with no input stored or transmitted.
 
 Canonical site: https://tlschs10038.github.io/global-format-web/
 Source: https://github.com/tlschs10038/global-format-web
@@ -9,15 +9,15 @@ MCP endpoint: https://global-format-tools.tlschs10038.workers.dev/mcp
 
 ## Tools (browser UI + same logic in MCP)
 
-All browser tools write nothing to cookies, localStorage or sessionStorage and make no network requests while validating. Results use the same JSON fields as the MCP server, including masked values and disclaimers.
+All browser tools write nothing to cookies, localStorage or sessionStorage and make no network requests while validating. Results use the same JSON fields as the MCP server, including `status`, `reason`, `hint`, `masked` and the short `disclaimer` (`Format/checksum only; does not verify existence, issuance, ownership or usability. Inputs are not stored; identifier responses are masked.`).
 
-- IBAN Format Validator (`iban_format_validate`): structure, 40-country length table, ISO 7064 mod-97 checksum. Input: `{"iban":"DE89370400440532013000"}`. Section on page: `/#iban`
-- Phone E.164 Format Validator (`phone_format_validate`): E.164 shape (+ and 7–15 digits) plus 29 supported calling codes. Input: `{"phone":"+15550100123"}`. Section: `/#phone`
-- Postal Code Format Validator (`postal_format_validate`): pattern match for 26 countries/territories; AE and HK return `not_applicable`. Accepts alpha-2 or alpha-3. Input: `{"country_code":"US","postal_code":"94105"}`. Section: `/#postal`
-- Email Format Validator (`email_format_validate`): syntax check (local part ≤64, labels 1–63, alphabetic TLD ≥2) and lowercased domain. Input: `{"email":"name@example.com"}`. Section: `/#email`
+- IBAN Format Validator (`iban_format_validate`): structure, 40-country length table, ISO 7064 mod-97 checksum. Unsupported countries explain the ISO alpha-2 fix (`Use ISO alpha-2 country codes.`; `UK` → `Use ISO alpha-2 GB instead of UK.`). Input: `{"iban":"DE89370400440532013000"}`. Section on page: `/#iban`
+- Phone E.164 Format Validator (`phone_format_validate`): E.164 shape (+ and 7–15 digits) plus 29 supported calling codes. Invalid input adds `hint`: `E.164 needs + and country code; convert national numbers first (e.g., KR 010-0000-0000 → +82100000000).` Input: `{"phone":"+15550100123"}`. Section: `/#phone`
+- Postal Code Format Validator (`postal_format_validate`): pattern match for 26 countries/territories; AE and HK return `not_applicable`. Accepts alpha-2 or alpha-3; `UK` maps to `GB`; unsupported countries add `hint: "Use ISO alpha-2 (UK → GB)."`. Input: `{"country_code":"US","postal_code":"94105"}`. Section: `/#postal`
+- Email Format Validator (`email_format_validate`): syntax check (local part ≤64, labels 1–63, alphabetic TLD ≥2) and lowercased domain. Input with a display name (`Name <a@example.com>`) adds `hint: "Extract the bare address before validating."` Input: `{"email":"name@example.com"}`. Section: `/#email`
 - Identifier Checksum Validator (`identifier_checksum_validate`): ISIN (Luhn), LEI (mod 97-10), GTIN 8/12/13/14 (GS1 mod-10), ISBN-10/13. Input: `{"kind":"isin","value":"US0378331005"}`. Section: `/#identifier`
-- Country Facts Lookup (`country_facts`): 37 countries — ISO alpha-2/alpha-3/numeric, currency, calling code. Input: `{"country_code":"KR"}`. Section: `/#country`
-- Business Days Calculator (`business_days`): weekday count inclusive (limit 3,660 days) or add −366..366 business days; weekends only, public holidays not excluded. Input: `{"start_date":"2026-12-21","end_date":"2026-12-31"}`. Section: `/#business-days`
+- Country Facts Lookup (`country_facts`): 37 countries — ISO alpha-2/alpha-3/numeric, currency, calling code; `UK` maps to `GB`; unsupported countries add `hint: "Use ISO alpha-2 (UK → GB)."`. Input: `{"country_code":"KR"}`. Section: `/#country`
+- Business Days Calculator (`business_days`): weekday count inclusive of both dates (`inclusive: true`, `counting: "both_endpoints_included"`, limit 3,660 days) or add −366..366 business days (`result_date`); weekends only, public holidays not excluded. Dates accept `YYYY-MM-DD`, `YYYYMMDD`, `YYYY/MM/DD`, `YYYY.MM.DD` and non-padded forms (max 10 characters). Input: `{"start_date":"2026-12-21","end_date":"2026-12-31"}`. Section: `/#business-days`
 
 ## MCP connection
 

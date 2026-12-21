@@ -1,6 +1,6 @@
 /*!
  * Global Format Tools — browser-local engine
- * Mirrors the live "Global Format Tools" MCP server (v0.1.5, data_version 2026-12-20).
+ * Mirrors the live "Global Format Tools" MCP server (v0.1.7, data_version 2026-12-20).
  * Everything here runs in the browser. No input is ever transmitted or stored.
  * UMD wrapper: window.GlobalFormatTools in browsers, module.exports in Node (tests).
  */
@@ -16,7 +16,13 @@
   var DATA_VERSION = '2026-12-20';
 
   var VALIDATION_DISCLAIMER =
-    'Format/checksum validation only. This does not verify that the identifier exists, was issued, belongs to anyone, or can be used, and does not replace financial or identity checks. The application does not store input; platform connection metadata is subject to Cloudflare policy.';
+    'Format/checksum only; does not verify existence, issuance, ownership or usability. Inputs are not stored; identifier responses are masked.';
+  var VALIDATION_HINT_COUNTRY = 'Use ISO alpha-2 (UK → GB).';
+  var IBAN_HINT_COUNTRY = 'Use ISO alpha-2 country codes.';
+  var IBAN_HINT_UK = 'Use ISO alpha-2 GB instead of UK.';
+  var PHONE_HINT_E164 =
+    'E.164 needs + and country code; convert national numbers first (e.g., KR 010-0000-0000 → +82100000000).';
+  var EMAIL_HINT_NAME = 'Extract the bare address before validating.';
   var COUNTRY_DISCLAIMER =
     'Static reference facts compiled from public standards (ISO country/currency codes, ITU calling codes); not affiliated with ISO or ITU. Verify before legal, tax, payment or shipping decisions.';
   var BUSINESS_DAYS_DISCLAIMER =
@@ -249,6 +255,7 @@
         status: 'unsupported_country',
         valid_format: false,
         country_code: country,
+        hint: country === 'UK' ? IBAN_HINT_UK : IBAN_HINT_COUNTRY,
         reason: 'Country is not in the supported IBAN length table; this is not a judgment that the IBAN is invalid.',
         masked: masked,
         data_version: DATA_VERSION,
@@ -288,6 +295,7 @@
         status: 'invalid_format',
         valid_format: false,
         reason: 'Expected E.164 shape: + followed by 7-15 digits, first digit non-zero.',
+        hint: PHONE_HINT_E164,
         masked: masked,
         data_version: DATA_VERSION,
         disclaimer: VALIDATION_DISCLAIMER
@@ -333,7 +341,7 @@
     var resolved = null;
 
     if (/^[A-Z]{2}$/.test(cc)) {
-      resolved = cc;
+      resolved = cc === 'UK' ? 'GB' : cc;
     } else if (POSTAL_ALPHA3[cc]) {
       resolved = POSTAL_ALPHA3[cc];
     } else {
@@ -351,6 +359,7 @@
         status: 'unsupported_country',
         valid_format: false,
         country_code: resolved,
+        hint: VALIDATION_HINT_COUNTRY,
         reason: 'Postal pattern is not in the supported table.',
         data_version: DATA_VERSION,
         disclaimer: VALIDATION_DISCLAIMER
@@ -446,14 +455,17 @@
         disclaimer: VALIDATION_DISCLAIMER
       };
     }
-    return {
+    var suspectName = s.indexOf('<') !== -1 && s.indexOf('>') !== -1;
+    var out = {
       status: 'invalid_format',
       valid_format: false,
       domain: domain,
-      reason: 'Email syntax check failed.',
-      data_version: DATA_VERSION,
-      disclaimer: VALIDATION_DISCLAIMER
+      reason: 'Email syntax check failed.'
     };
+    if (suspectName) out.hint = EMAIL_HINT_NAME;
+    out.data_version = DATA_VERSION;
+    out.disclaimer = VALIDATION_DISCLAIMER;
+    return out;
   }
 
   function validateIdentifier(kind, value) {
@@ -570,12 +582,14 @@
 
   function countryFacts(countryCode) {
     var cc = String(countryCode).trim().toUpperCase();
+    if (cc === 'UK') cc = 'GB';
     var row = COUNTRY_BY_A2[cc] || COUNTRY_BY_A3[cc];
     if (!row) {
       return {
         status: 'unsupported_country',
         valid_format: false,
         country_code: cc,
+        hint: VALIDATION_HINT_COUNTRY,
         reason: 'Country is not in the supported static table.',
         data_version: DATA_VERSION,
         disclaimer: VALIDATION_DISCLAIMER
@@ -594,10 +608,24 @@
     };
   }
 
+  function normalizeDateInput(value) {
+    var s = String(value);
+    var m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(s);
+    if (m) {
+      var mm = m[2].length === 1 ? '0' + m[2] : m[2];
+      var dd = m[3].length === 1 ? '0' + m[3] : m[3];
+      return m[1] + '-' + mm + '-' + dd;
+    }
+    m = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    return s;
+  }
+
   function parseDateField(value, field, example) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(normalizeDateInput(value))) {
       return { error: 'Error: ' + field + ' must be YYYY-MM-DD. Ex: ' + example };
     }
+    value = normalizeDateInput(value);
     var ms = Date.parse(value + 'T00:00:00Z');
     if (isNaN(ms)) {
       return { error: 'Error: Invalid time value Ex: ' + example };
@@ -668,6 +696,8 @@
       start_date: start.iso,
       end_date: end.iso,
       business_days_inclusive: count,
+      inclusive: true,
+      counting: 'both_endpoints_included',
       excludes: BUSINESS_DAYS_EXCLUDES,
       data_version: DATA_VERSION,
       disclaimer: BUSINESS_DAYS_DISCLAIMER
