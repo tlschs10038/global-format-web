@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global Format Tools — IBAN, Phone, Postal &amp; ID Validators</title>
+  <meta name="description" content="Free browser-only validators for IBAN, E.164 phone numbers, postal codes, emails, ISIN/LEI/GTIN/ISBN checksums, country facts and business days. No data leaves your device.">
+  <link rel="canonical" href="https://tlschs10038.github.io/global-format-web/">
+  <meta name="robots" content="index, follow">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0e13" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Global Format Tools">
+  <meta property="og:title" content="Global Format Tools — Browser-Local Format Validators">
+  <meta property="og:description" content="Validate IBANs, E.164 phones, postal codes, emails, ISIN/LEI/GTIN/ISBN checksums, country facts and business days. 100% client-side; nothing sent or stored.">
+  <meta property="og:url" content="https://tlschs10038.github.io/global-format-web/">
+  <meta property="og:image" content="https://tlschs10038.github.io/global-format-web/assets/img/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Global Format Tools — seven international format checks running in the browser">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Global Format Tools — Browser-Local Format Validators">
+  <meta name="twitter:description" content="Seven international format checks that mirror the Global Format Tools MCP server and run entirely in your browser.">
+  <meta name="twitter:image" content="https://tlschs10038.github.io/global-format-web/assets/img/og-cover.png">
+  <meta name="twitter:image:alt" content="Global Format Tools — seven international format checks running in the browser">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/tools.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Global Format Tools",
+    "url": "https://tlschs10038.github.io/global-format-web/",
+    "description": "Free browser-only validators for IBAN, E.164 phone numbers, postal codes, emails, ISIN/LEI/GTIN/ISBN checksums, country facts and business days. Mirrors the Global Format Tools MCP server.",
+    "applicationCategory": "DeveloperApplication",
+    "applicationSubCategory": "Utilities",
+    "operatingSystem": "Any (modern web browser)",
+    "browserRequirements": "Requires JavaScript. Runs entirely client-side.",
+    "isAccessibleForFree": true,
+    "inLanguage": "en",
+    "softwareVersion": "0.1.5",
+    "featureList": [
+      "IBAN format and mod-97 checksum validator (40 countries)",
+      "E.164 phone number format validator (29 calling codes)",
+      "Postal code format validator (26 countries)",
+      "Email address syntax validator",
+      "Identifier checksum validator for ISIN, LEI, GTIN and ISBN",
+      "ISO country facts lookup (37 countries)",
+      "Business days calculator (weekday count or date shift)"
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Global Format Tools",
+      "url": "https://tlschs10038.github.io/global-format-web/"
+    },
+    "citation": "https://global-format-tools.tlschs10038.workers.dev/mcp"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Are these validators free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. All seven tools run in your browser with no account, no sign-up and no usage limit from this site. There are no ads, trackers or analytics scripts on this page."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is my input sent anywhere or stored?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Every check runs locally in your browser with client-side JavaScript. What you type is never transmitted to a server, never written to cookies, localStorage or sessionStorage, and disappears when you close or refresh the page."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do these checks prove an IBAN, email address or identifier exists?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. They validate format and checksums only. A passing result does not confirm that an account, mailbox, company, security or book exists, was issued, belongs to anyone or can be used, and it does not replace financial or identity checks."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do the results match the Global Format Tools MCP server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Each tool mirrors the live server (global-format-tools v0.1.5, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,284 recorded MCP responses and requires an exact match."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why is the value shown with asterisks?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The server masks identifiers before returning them: only the last two characters stay visible, with up to 12 leading asterisks. The browser tools do the same so responses look identical to MCP tool results."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which countries are supported for IBAN and postal codes?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "IBAN validation covers 40 countries, each with its own length table entry. Postal validation covers 26 countries and territories; the United Arab Emirates and Hong Kong are reported as not applicable because they do not use domestic postal codes in this dataset. Phone validation recognises 29 calling codes, and country facts cover 37 countries."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does the business days calculator treat weekends and holidays?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Weekdays are Monday to Friday. Counting mode includes both the start and end date and skips Saturdays and Sundays; add mode moves forward or backward over weekends. Public holidays are not excluded, so the result is not a legal or contractual deadline."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can an AI agent run the same checks through MCP?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Connect Claude Code, Claude Desktop, Cursor or VS Code to https://global-format-tools.tlschs10038.workers.dev/mcp over Streamable HTTP. The server is free, needs no API key and exposes the same seven tools."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="Global Format Tools — home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false">
+          <rect class="bm-bg" width="32" height="32" rx="8"/>
+          <circle cx="15" cy="15" r="8" fill="none" stroke="#fff" stroke-width="1.5"/>
+          <path d="M7 15h16M15 7c2.5 2.2 3.8 4.9 3.8 8s-1.3 5.8-3.8 8M15 7c-2.5 2.2-3.8 4.9-3.8 8s1.3 5.8 3.8 8" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="24.5" cy="24.5" r="5.5" fill="#3b6cf6"/>
+          <path d="M22.1 24.6l1.7 1.7 3-3.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Global Format Tools</span>
+          <span class="brand-tag">MCP v0.1.5 parity</span>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="#toolkit">Toolkit</a>
+        <a href="#mcp">MCP Server</a>
+        <a href="#faq">FAQ</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/tlschs10038/global-format-web" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Browser-local format checks · mirrored from a live MCP server</p>
+        <h1 id="hero-title">Global formats, validated in your browser.</h1>
+        <p class="lede">Seven international checks — IBAN, E.164 phone, postal codes, email, ISIN / LEI / GTIN / ISBN checksums, country facts and business days. Same logic and response shape as the Global Format Tools MCP server, running entirely on this device.</p>
+        <ul class="hero-facts" role="list">
+          <li>100% client-side</li>
+          <li>No input stored or sent</li>
+          <li>No sign-up, no ads</li>
+          <li>Exact MCP response parity</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="toolkit" class="section toolkit" aria-labelledby="toolkit-title">
+      <div class="wrap">
+        <h2 class="sr-only" id="toolkit-title">Format validation toolkit</h2>
+        <div class="tool-layout">
+          <aside class="tool-rail">
+            <div class="search-field">
+              <label class="search-label" for="tool-search">Find a tool</label>
+              <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8.8" cy="8.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.8 12.8l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <input id="tool-search" type="search" placeholder="Search tools" autocomplete="off" spellcheck="false" aria-describedby="search-hint">
+                <kbd aria-hidden="true">/</kbd>
+              </div>
+              <p id="search-hint" class="sr-only">Filters the list of tools by name, country or identifier type.</p>
+            </div>
+
+            <div class="tool-tabs" role="tablist" aria-orientation="vertical" aria-label="Tools">
+              <button type="button" class="tool-tab" role="tab" id="tab-iban" aria-controls="panel-iban" aria-selected="true" data-tool="iban" data-keywords="iban bank account swift mod-97 banking">
+                <span class="idx" aria-hidden="true">01</span><span class="tab-text"><span class="tab-name">IBAN validator</span><span class="tab-sub">Length &amp; mod-97 check</span></span>
+              </button>
+              <button type="button" class="tool-tab" role="tab" id="tab-phone" aria-controls="panel-phone" aria-selected="false" tabindex="-1" data-tool="phone" data-keywords="phone e164 e.164 mobile telephone calling code telecom">
+                <span class="idx" aria-hidden="true">02</span><span class="tab-text"><span class="tab-name">Phone (E.164)</span><span class="tab-sub">Shape &amp; calling code</span></span>
+              </button>
+              <button type="button" class="tool-tab" role="tab" id="tab-postal" aria-controls="panel-postal" aria-selected="false" tabindex="-1" data-tool="postal" data-keywords="postal zip postcode mail address shipping">
+                <span class="idx" aria-hidden="true">03</span><span class="tab-text"><span class="tab-name">Postal code</span><span class="tab-sub">Country pattern match</span></span>
+              </button>
+              <button type="button" class="tool-tab" role="tab" id="tab-email" aria-controls="panel-email" aria-selected="false" tabindex="-1" data-tool="email" data-keywords="email mail address syntax rfc">
+                <span class="idx" aria-hidden="true">04</span><span class="tab-text"><span class="tab-name">Email address</span><span class="tab-sub">Syntax check</span></span>
+              </button>
+              <button type="button" class="tool-tab" role="tab" id="tab-identifier" aria-controls="panel-identifier" aria-selected="false" tabindex="-1" data-tool="identifier" data-keywords="isin lei gtin ean upc isbn checksum luhn securities book product">
+                <span class="idx" aria-hidden="true">05</span><span class="tab-text"><span class="tab-name">Identifier checksum</span><span class="tab-sub">ISIN · LEI · GTIN · ISBN</span></span>
+              </button>
+              <button type="button" class="tool-tab" role="tab" id="tab-country" aria-controls="panel-country" aria-selected="false" tabindex="-1" data-tool="country" data-keywords="country iso currency calling code alpha2 alpha3 lookup facts">
+                <span class="idx" aria-hidden="true">06</span><span class="tab-text"><span class="tab-name">Country facts</span><span class="tab-sub">ISO codes &amp; currency</span></span>
+              </button>
+              <button type="button" class="tool-tab" role="tab" id="tab-business-days" aria-controls="panel-business-days" aria-selected="false" tabindex="-1" data-tool="business-days" data-keywords="business days weekday working date add calendar deadline">
+                <span class="idx" aria-hidden="true">07</span><span class="tab-text"><span class="tab-name">Business days</span><span class="tab-sub">Count or add weekdays</span></span>
+              </button>
+            </div>
+            <p class="rail-empty" id="tab-empty" hidden>No tools match that search.</p>
+          </aside>
+
+          <div class="tool-stage">
+            <!-- 01 IBAN -->
+            <article class="tool-panel" id="panel-iban" role="tabpanel" aria-labelledby="tab-iban" data-tool="iban" data-fn="iban_format_validate">
+              <header class="tool-head">
+                <p class="tool-kicker">01 · Banking <code>iban_format_validate</code></p>
+                <h2>IBAN Format Validator</h2>
+                <p class="tool-desc">Checks IBAN structure, country-specific length and the ISO 7064 mod-97 checksum. It does not verify that an account exists or belongs to anyone.</p>
+              </header>
+              <form class="tool-form" novalidate>
+                <div class="field">
+                  <label for="iban-input">IBAN</label>
+                  <div class="input-row">
+                    <input class="mono-input" id="iban-input" data-arg="iban" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" placeholder="DE89 3704 0044 0532 0130 00" aria-describedby="iban-hint">
+                    <button type="submit" class="btn btn-primary">Check</button>
+                    <button type="button" class="btn" data-action="sample">Sample</button>
+                    <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
+                  </div>
+                  <p class="hint" id="iban-hint">Spaces and hyphens are ignored. Up to 64 characters. BBAN national patterns are not checked.</p>
+                </div>
+              </form>
+              <div class="result" data-result data-tone="idle">
+                <div class="result-head">
+                  <div class="result-title">
+                    <span class="result-label">Result</span>
+                    <span class="badge" data-badge><span class="dot" aria-hidden="true"></span><span data-badge-text>Waiting for input</span></span>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-copy-json disabled>Copy JSON</button>
+                </div>
+                <p class="result-summary" data-summary aria-live="polite">Enter an IBAN or choose Sample to see a result.</p>
+                <div class="result-body">
+                  <ul class="checks" data-checks hidden></ul>
+                  <dl class="metric-grid" data-metrics hidden></dl>
+                  <details class="raw" data-raw-details hidden>
+                    <summary>Raw JSON response</summary>
+                    <pre><code data-raw></code></pre>
+                  </details>
+                  <p class="disclaimer" data-disclaimer hidden></p>
+                </div>
+              </div>
+              <details class="ref">
+                <summary>Supported IBAN countries and lengths (40)</summary>
+                <div class="ref-body">
+                  <p class="ref-note">Expected IBAN length per ISO alpha-2 country code in the server's length table.</p>
+                  <div class="ref-grid" id="iban-ref-grid">
+                    <span class="ref-chip">AE 23</span><span class="ref-chip">AT 20</span><span class="ref-chip">BE 16</span><span class="ref-chip">BG 22</span><span class="ref-chip">BR 29</span><span class="ref-chip">CH 21</span><span class="ref-chip">CZ 24</span><span class="ref-chip">DE 22</span><span class="ref-chip">DK 18</span><span class="ref-chip">EE 20</span><span class="ref-chip">EG 29</span><span class="ref-chip">ES 24</span><span class="ref-chip">FI 18</span><span class="ref-chip">FR 27</span><span class="ref-chip">GB 22</span><span class="ref-chip">GR 27</span><span class="ref-chip">HR 21</span><span class="ref-chip">HU 28</span><span class="ref-chip">IE 22</span><span class="ref-chip">IL 23</span><span class="ref-chip">IT 27</span><span class="ref-chip">KW 30</span><span class="ref-chip">LT 20</span><span class="ref-chip">LU 20</span><span class="ref-chip">LV 21</span><span class="ref-chip">MT 31</span><span class="ref-chip">NL 18</span><span class="ref-chip">NO 15</span><span class="ref-chip">PK 24</span><span class="ref-chip">PL 28</span><span class="ref-chip">PT 25</span><span class="ref-chip">QA 29</span><span class="ref-chip">RO 24</span><span class="ref-chip">RU 33</span><span class="ref-chip">SA 24</span><span class="ref-chip">SE 24</span><span class="ref-chip">SI 19</span><span class="ref-chip">SK 24</span><span class="ref-chip">TR 26</span><span class="ref-chip">UA 29</span>
+                  </div>
+                </div>
+              </details>
+            </article>
+
+            <!-- 02 Phone -->
+            <article class="tool-panel" id="panel-phone" role="tabpanel" aria-labelledby="tab-phone" data-tool="phone" data-fn="phone_format_validate" hidden>
+              <header class="tool-head">
+                <p class="tool-kicker">02 · Telecom <code>phone_format_validate</code></p>
+                <h2>Phone E.164 Format Validator</h2>
+                <p class="tool-desc">Checks the E.164 international shape and recognises the calling code in the server's table. It does not verify that a number is assigned or reachable.</p>
+              </header>
+              <form class="tool-form" novalidate>
+                <div class="field">
+                  <label for="phone-input">International phone number</label>
+                  <div class="input-row">
+                    <input class="mono-input" id="phone-input" data-arg="phone" type="tel" inputmode="tel" autocomplete="off" spellcheck="false" maxlength="32" placeholder="+15550100123" aria-describedby="phone-hint">
+                    <button type="submit" class="btn btn-primary">Check</button>
+                    <button type="button" class="btn" data-action="sample">Sample</button>
+                    <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
+                  </div>
+                  <p class="hint" id="phone-hint">Must start with + and contain 7–15 digits. Spaces, dots, parentheses and hyphens are ignored. Subscriber-length rules vary by country and are not fully checked.</p>
+                </div>
+              </form>
+              <div class="result" data-result data-tone="idle">
+                <div class="result-head">
+                  <div class="result-title">
+                    <span class="result-label">Result</span>
+                    <span class="badge" data-badge><span class="dot" aria-hidden="true"></span><span data-badge-text>Waiting for input</span></span>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-copy-json disabled>Copy JSON</button>
+                </div>
+                <p class="result-summary" data-summary aria-live="polite">Enter a phone number in international form or choose Sample to see a result.</p>
+                <div class="result-body">
+                  <ul class="checks" data-checks hidden></ul>
+                  <dl class="metric-grid" data-metrics hidden></dl>
+                  <details class="raw" data-raw-details hidden>
+                    <summary>Raw JSON response</summary>
+                    <pre><code data-raw></code></pre>
+                  </details>
+                  <p class="disclaimer" data-disclaimer hidden></p>
+                </div>
+              </div>
+              <details class="ref">
+                <summary>Supported calling codes (29)</summary>
+                <div class="ref-body">
+                  <p class="ref-note">Calling codes recognised by the server. Other valid E.164 numbers return <code>unsupported_country</code>.</p>
+                  <div class="ref-grid">
+                    <span class="ref-chip">+1 North America (shared)</span><span class="ref-chip">+7 Russia/Kazakhstan (shared)</span><span class="ref-chip">+20 Egypt</span><span class="ref-chip">+27 South Africa</span><span class="ref-chip">+31 Netherlands</span><span class="ref-chip">+32 Belgium</span><span class="ref-chip">+33 France</span><span class="ref-chip">+34 Spain</span><span class="ref-chip">+39 Italy</span><span class="ref-chip">+44 United Kingdom</span><span class="ref-chip">+49 Germany</span><span class="ref-chip">+52 Mexico</span><span class="ref-chip">+55 Brazil</span><span class="ref-chip">+61 Australia</span><span class="ref-chip">+62 Indonesia</span><span class="ref-chip">+63 Philippines</span><span class="ref-chip">+65 Singapore</span><span class="ref-chip">+81 Japan</span><span class="ref-chip">+82 South Korea</span><span class="ref-chip">+84 Vietnam</span><span class="ref-chip">+86 China</span><span class="ref-chip">+90 Türkiye</span><span class="ref-chip">+91 India</span><span class="ref-chip">+92 Pakistan</span><span class="ref-chip">+852 Hong Kong</span><span class="ref-chip">+886 Taiwan</span><span class="ref-chip">+966 Saudi Arabia</span><span class="ref-chip">+971 United Arab Emirates</span><span class="ref-chip">+972 Israel</span>
+                  </div>
+                </div>
+              </details>
+            </article>
+
+            <!-- 03 Postal -->
+            <article class="tool-panel" id="panel-postal" role="tabpanel" aria-labelledby="tab-postal" data-tool="postal" data-fn="postal_format_validate" hidden>
+              <header class="tool-head">
+                <p class="tool-kicker">03 · Mail &amp; shipping <code>postal_format_validate</code></p>
+                <h2>Postal Code Format Validator</h2>
+                <p class="tool-desc">Matches a postal code against the supported country's pattern. It does not verify that an address exists. Accepts ISO alpha-2 or alpha-3 country codes.</p>
+              </header>
+              <form class="tool-form" novalidate>
+                <div class="field-grid postal-grid">
+                  <div class="field">
+                    <label for="postal-cc">Country code</label>
+                    <input class="mono-input" id="postal-cc" data-arg="country_code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="3" placeholder="US" aria-describedby="postal-hint">
+                  </div>
+                  <div class="field">
+                    <label for="postal-code">Postal code</label>
+                    <input class="mono-input" id="postal-code" data-arg="postal_code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="94105" aria-describedby="postal-hint">
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Check</button>
+                  <button type="button" class="btn" data-action="sample">Sample</button>
+                  <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
+                </div>
+                <p class="hint" id="postal-hint">Country code: ISO alpha-2 (US) or alpha-3 (USA) for the 26 supported countries. Code and country are trimmed and uppercased.</p>
+              </form>
+              <div class="result" data-result data-tone="idle">
+                <div class="result-head">
+                  <div class="result-title">
+                    <span class="result-label">Result</span>
+                    <span class="badge" data-badge><span class="dot" aria-hidden="true"></span><span data-badge-text>Waiting for input</span></span>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-copy-json disabled>Copy JSON</button>
+                </div>
+                <p class="result-summary" data-summary aria-live="polite">Enter a country code and postal code, or choose Sample, to see a result.</p>
+                <div class="result-body">
+                  <ul class="checks" data-checks hidden></ul>
+                  <dl class="metric-grid" data-metrics hidden></dl>
+                  <details class="raw" data-raw-details hidden>
+                    <summary>Raw JSON response</summary>
+                    <pre><code data-raw></code></pre>
+                  </details>
+                  <p class="disclaimer" data-disclaimer hidden></p>
+                </div>
+              </div>
+              <details class="ref">
+                <summary>Supported postal countries and patterns (26)</summary>
+                <div class="ref-body">
+                  <div class="table-scroll">
+                    <table class="ref-table">
+                      <caption class="sr-only">Postal code patterns by country</caption>
+                      <thead><tr><th scope="col">Country</th><th scope="col">Pattern</th><th scope="col">Example</th></tr></thead>
+                      <tbody>
+                        <tr><td>AE <span class="td-name">United Arab Emirates</span></td><td class="mono">— none (not applicable)</td><td class="mono">—</td></tr>
+                        <tr><td>AT <span class="td-name">Austria</span></td><td class="mono">^\d{4}$</td><td class="mono">1010</td></tr>
+                        <tr><td>AU <span class="td-name">Australia</span></td><td class="mono">^\d{4}$</td><td class="mono">2000</td></tr>
+                        <tr><td>BE <span class="td-name">Belgium</span></td><td class="mono">^\d{4}$</td><td class="mono">1000</td></tr>
+                        <tr><td>BR <span class="td-name">Brazil</span></td><td class="mono">^\d{5}-?\d{3}$</td><td class="mono">01310-100</td></tr>
+                        <tr><td>CA <span class="td-name">Canada</span></td><td class="mono">^[A-Z]\d[A-Z][ -]?\d[A-Z]\d$</td><td class="mono">K1A 0B1</td></tr>
+                        <tr><td>CH <span class="td-name">Switzerland</span></td><td class="mono">^\d{4}$</td><td class="mono">8001</td></tr>
+                        <tr><td>CN <span class="td-name">China</span></td><td class="mono">^\d{6}$</td><td class="mono">100000</td></tr>
+                        <tr><td>DE <span class="td-name">Germany</span></td><td class="mono">^\d{5}$</td><td class="mono">10115</td></tr>
+                        <tr><td>ES <span class="td-name">Spain</span></td><td class="mono">^\d{5}$</td><td class="mono">28001</td></tr>
+                        <tr><td>FR <span class="td-name">France</span></td><td class="mono">^\d{5}$</td><td class="mono">75001</td></tr>
+                        <tr><td>GB <span class="td-name">United Kingdom</span></td><td class="mono">^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$</td><td class="mono">SW1A 1AA</td></tr>
+                        <tr><td>HK <span class="td-name">Hong Kong</span></td><td class="mono">— none (not applicable)</td><td class="mono">—</td></tr>
+                        <tr><td>IE <span class="td-name">Ireland</span></td><td class="mono">^[A-Z0-9]{3} ?[A-Z0-9]{4}$</td><td class="mono">D02 X285</td></tr>
+                        <tr><td>IN <span class="td-name">India</span></td><td class="mono">^[1-8]\d{5}$</td><td class="mono">110001</td></tr>
+                        <tr><td>IT <span class="td-name">Italy</span></td><td class="mono">^\d{5}$</td><td class="mono">00100</td></tr>
+                        <tr><td>JP <span class="td-name">Japan</span></td><td class="mono">^\d{3}-?\d{4}$</td><td class="mono">100-0001</td></tr>
+                        <tr><td>KR <span class="td-name">South Korea</span></td><td class="mono">^\d{5}$</td><td class="mono">04524</td></tr>
+                        <tr><td>MX <span class="td-name">Mexico</span></td><td class="mono">^\d{5}$</td><td class="mono">06000</td></tr>
+                        <tr><td>NL <span class="td-name">Netherlands</span></td><td class="mono">^\d{4} ?[A-Z]{2}$</td><td class="mono">1234 AB</td></tr>
+                        <tr><td>NZ <span class="td-name">New Zealand</span></td><td class="mono">^\d{4}$</td><td class="mono">6011</td></tr>
+                        <tr><td>PL <span class="td-name">Poland</span></td><td class="mono">^\d{2}-\d{3}$</td><td class="mono">00-950</td></tr>
+                        <tr><td>PT <span class="td-name">Portugal</span></td><td class="mono">^\d{4}-\d{3}$</td><td class="mono">1100-148</td></tr>
+                        <tr><td>SE <span class="td-name">Sweden</span></td><td class="mono">^\d{3} ?\d{2}$</td><td class="mono">111 22</td></tr>
+                        <tr><td>SG <span class="td-name">Singapore</span></td><td class="mono">^\d{6}$</td><td class="mono">018956</td></tr>
+                        <tr><td>US <span class="td-name">United States</span></td><td class="mono">^\d{5}(-\d{4})?$</td><td class="mono">94105</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="ref-note">The server checks the pattern only; it does not confirm that an address exists.</p>
+                </div>
+              </details>
+            </article>
+
+            <!-- 04 Email -->
+            <article class="tool-panel" id="panel-email" role="tabpanel" aria-labelledby="tab-email" data-tool="email" data-fn="email_format_validate" hidden>
+              <header class="tool-head">
+                <p class="tool-kicker">04 · Contact data <code>email_format_validate</code></p>
+                <h2>Email Format Validator</h2>
+                <p class="tool-desc">Checks email address syntax: local part, domain labels and top-level domain. It does not verify that the mailbox or domain exists or can receive mail.</p>
+              </header>
+              <form class="tool-form" novalidate>
+                <div class="field">
+                  <label for="email-input">Email address</label>
+                  <div class="input-row">
+                    <input class="mono-input" id="email-input" data-arg="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="name@example.com" aria-describedby="email-hint">
+                    <button type="submit" class="btn btn-primary">Check</button>
+                    <button type="button" class="btn" data-action="sample">Sample</button>
+                    <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
+                  </div>
+                  <p class="hint" id="email-hint">Local part up to 64 characters, domain labels up to 63, alphabetic TLD of at least 2 letters. Quoted local parts and IP literals are not accepted.</p>
+                </div>
+              </form>
+              <div class="result" data-result data-tone="idle">
+                <div class="result-head">
+                  <div class="result-title">
+                    <span class="result-label">Result</span>
+                    <span class="badge" data-badge><span class="dot" aria-hidden="true"></span><span data-badge-text>Waiting for input</span></span>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-copy-json disabled>Copy JSON</button>
+                </div>
+                <p class="result-summary" data-summary aria-live="polite">Type an email address or choose Sample to see a result.</p>
+                <div class="result-body">
+                  <ul class="checks" data-checks hidden></ul>
+                  <dl class="metric-grid" data-metrics hidden></dl>
+                  <details class="raw" data-raw-details hidden>
+                    <summary>Raw JSON response</summary>
+                    <pre><code data-raw></code></pre>
+                  </details>
+                  <p class="disclaimer" data-disclaimer hidden></p>
+                </div>
+              </div>
+            </article>
+
+            <!-- 05 Identifier -->
+            <article class="tool-panel" id="panel-identifier" role="tabpanel" aria-labelledby="tab-identifier" data-tool="identifier" data-fn="identifier_checksum_validate" hidden>
+              <header class="tool-head">
+                <p class="tool-kicker">05 · Identifiers <code>identifier_checksum_validate</code></p>
+                <h2>Identifier Checksum Validator</h2>
+                <p class="tool-desc">Validates format and checksum for ISIN, LEI, GTIN (8, 12, 13 or 14 digits) and ISBN (10 or 13). It does not verify issuance or registration.</p>
+              </header>
+              <form class="tool-form" novalidate>
+                <fieldset class="field">
+                  <legend>Identifier kind</legend>
+                  <div class="seg">
+                    <label class="seg-opt"><input type="radio" name="id-kind" value="isin" data-arg="kind" checked><span>ISIN</span></label>
+                    <label class="seg-opt"><input type="radio" name="id-kind" value="lei" data-arg="kind"><span>LEI</span></label>
+                    <label class="seg-opt"><input type="radio" name="id-kind" value="gtin" data-arg="kind"><span>GTIN</span></label>
+                    <label class="seg-opt"><input type="radio" name="id-kind" value="isbn" data-arg="kind"><span>ISBN</span></label>
+                  </div>
+                </fieldset>
+                <div class="field">
+                  <label for="id-value">Identifier value</label>
+                  <div class="input-row">
+                    <input class="mono-input" id="id-value" data-arg="value" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="US0378331005" aria-describedby="id-hint">
+                    <button type="submit" class="btn btn-primary">Check</button>
+                    <button type="button" class="btn" data-action="sample">Sample</button>
+                    <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
+                  </div>
+                  <p class="hint" id="id-hint">Spaces and hyphens are ignored. ISIN example: US0378331005 (Apple Inc.).</p>
+                </div>
+              </form>
+              <div class="result" data-result data-tone="idle">
+                <div class="result-head">
+                  <div class="result-title">
+                    <span class="result-label">Result</span>
+                    <span class="badge" data-badge><span class="dot" aria-hidden="true"></span><span data-badge-text>Waiting for input</span></span>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-copy-json disabled>Copy JSON</button>
+                </div>
+                <p class="result-summary" data-summary aria-live="polite">Choose a kind, enter a value or choose Sample to see a result.</p>
+                <div class="result-body">
+                  <ul class="checks" data-checks hidden></ul>
+                  <dl class="metric-grid" data-metrics hidden></dl>
+                  <details class="raw" data-raw-details hidden>
+                    <summary>Raw JSON response</summary>
+                    <pre><code data-raw></code></pre>
+                  </details>
+                  <p class="disclaimer" data-disclaimer hidden></p>
+                </div>
+              </div>
+              <details class="ref">
+                <summary>What each identifier check covers</summary>
+                <div class="ref-body">
+                  <div class="table-scroll">
+                    <table class="ref-table">
+                      <caption class="sr-only">Identifier format and checksum rules</caption>
+                      <thead><tr><th scope="col">Kind</th><th scope="col">Format</th><th scope="col">Checksum</th><th scope="col">Example</th></tr></thead>
+                      <tbody>
+                        <tr><td>ISIN</td><td class="mono">2 letters + 9 alphanumeric + 1 digit</td><td>Luhn (expanded letters)</td><td class="mono">US0378331005</td></tr>
+                        <tr><td>LEI</td><td class="mono">18 alphanumeric + 2 check digits</td><td>ISO 7064 mod 97-10</td><td class="mono">HWUPKR0MPOU8FGXBT394</td></tr>
+                        <tr><td>GTIN</td><td class="mono">8, 12, 13 or 14 digits</td><td>GS1 mod-10</td><td class="mono">036000291452</td></tr>
+                        <tr><td>ISBN</td><td class="mono">ISBN-10 or 978/979 ISBN-13</td><td>Modulo 11 or modulo 10</td><td class="mono">978-0-306-40615-7</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </details>
+            </article>
+
+            <!-- 06 Country facts -->
+            <article class="tool-panel" id="panel-country" role="tabpanel" aria-labelledby="tab-country" data-tool="country" data-fn="country_facts" hidden>
+              <header class="tool-head">
+                <p class="tool-kicker">06 · Reference <code>country_facts</code></p>
+                <h2>Country Facts Lookup</h2>
+                <p class="tool-desc">Returns static reference facts for 37 supported countries: ISO alpha-2 and alpha-3 codes, numeric code, currency and calling code. Accepts alpha-2 or alpha-3 input.</p>
+              </header>
+              <form class="tool-form" novalidate>
+                <div class="field">
+                  <label for="country-input">Country code</label>
+                  <div class="input-row">
+                    <input class="mono-input" id="country-input" data-arg="country_code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="3" placeholder="KR" aria-describedby="country-hint">
+                    <button type="submit" class="btn btn-primary">Look up</button>
+                    <button type="button" class="btn" data-action="sample">Sample</button>
+                    <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
+                  </div>
+                  <p class="hint" id="country-hint">ISO alpha-2 (KR) or alpha-3 (KOR). Up to 3 characters; numeric codes are not supported.</p>
+                </div>
+              </form>
+              <div class="result" data-result data-tone="idle">
+                <div class="result-head">
+                  <div class="result-title">
+                    <span class="result-label">Result</span>
+                    <span class="badge" data-badge><span class="dot" aria-hidden="true"></span><span data-badge-text>Waiting for input</span></span>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-copy-json disabled>Copy JSON</button>
+                </div>
+                <p class="result-summary" data-summary aria-live="polite">Enter a country code or choose a country below to see its facts.</p>
+                <div class="result-body">
+                  <ul class="checks" data-checks hidden></ul>
+                  <dl class="metric-grid" data-metrics hidden></dl>
+                  <details class="raw" data-raw-details hidden>
+                    <summary>Raw JSON response</summary>
+                    <pre><code data-raw></code></pre>
+                  </details>
+                  <p class="disclaimer" data-disclaimer hidden></p>
+                </div>
+              </div>
+              <details class="ref" open>
+                <summary>Browse all 37 supported countries</summary>
+                <div class="ref-body">
+                  <div class="country-grid" id="country-grid"></div>
+                </div>
+              </details>
+            </article>
+
+            <!-- 07 Business days -->
+            <article class="tool-panel" id="panel-business-days" role="tabpanel" aria-labelledby="tab-business-days" data-tool="business-days" data-fn="business_days" hidden>
+              <header class="tool-head">
+                <p class="tool-kicker">07 · Dates <code>business_days</code></p>
+                <h2>Business Days Calculator</h2>
+                <p class="tool-desc">Counts weekdays between two dates (both ends inclusive) or adds business days to a start date. Weekends only — public holidays are not excluded.</p>
+              </header>
+              <form class="tool-form" novalidate>
+                <fieldset class="field">
+                  <legend>Mode</legend>
+                  <div class="seg">
+                    <label class="seg-opt"><input type="radio" name="bd-mode" value="range" checked><span>Count between dates</span></label>
+                    <label class="seg-opt"><input type="radio" name="bd-mode" value="add"><span>Add business days</span></label>
+                  </div>
+                </fieldset>
+                <div class="field-cols">
+                  <div class="field">
+                    <label for="bd-start">Start date</label>
+                    <input class="mono-input" id="bd-start" data-arg="start_date" type="date" aria-describedby="bd-hint">
+                  </div>
+                  <div class="field" data-bd-range>
+                    <label for="bd-end">End date</label>
+                    <input class="mono-input" id="bd-end" data-arg="end_date" type="date">
+                  </div>
+                  <div class="field" data-bd-add hidden>
+                    <label for="bd-add">Business days to add</label>
+                    <input class="mono-input" id="bd-add" data-arg="add_days" type="number" inputmode="numeric" min="-366" max="366" step="1" value="5">
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Calculate</button>
+                  <button type="button" class="btn" data-action="sample">Sample</button>
+                  <button type="button" class="btn btn-quiet" data-action="clear">Clear</button>
+                </div>
+                <p class="hint" id="bd-hint">Dates are sent as YYYY-MM-DD. Add mode accepts an integer from −366 to 366. The range limit is 3,660 days.</p>
+              </form>
+              <div class="result" data-result data-tone="idle">
+                <div class="result-head">
+                  <div class="result-title">
+                    <span class="result-label">Result</span>
+                    <span class="badge" data-badge><span class="dot" aria-hidden="true"></span><span data-badge-text>Waiting for input</span></span>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-copy-json disabled>Copy JSON</button>
+                </div>
+                <p class="result-summary" data-summary aria-live="polite">Pick a start date and an end date, or choose Sample, to see a result.</p>
+                <div class="result-body">
+                  <ul class="checks" data-checks hidden></ul>
+                  <dl class="metric-grid" data-metrics hidden></dl>
+                  <details class="raw" data-raw-details hidden>
+                    <summary>Raw JSON response</summary>
+                    <pre><code data-raw></code></pre>
+                  </details>
+                  <p class="disclaimer" data-disclaimer hidden></p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mcp" class="section mcp" aria-labelledby="mcp-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">For AI agents</p>
+          <h2 id="mcp-title">The same checks through the Global Format Tools MCP server</h2>
+          <p class="section-lede">This page mirrors a live, free MCP server. Point Claude Code, Claude Desktop, Cursor or VS Code at the Streamable HTTP endpoint below — no API key and no sign-up.</p>
+        </header>
+
+        <div class="mcp-grid">
+          <div class="mcp-info">
+            <span class="field-label" id="mcp-endpoint-label">Streamable HTTP endpoint</span>
+            <div class="endpoint-box">
+              <code id="mcp-endpoint" aria-labelledby="mcp-endpoint-label">https://global-format-tools.tlschs10038.workers.dev/mcp</code>
+              <button type="button" class="btn btn-sm btn-oncode" data-copy-text="https://global-format-tools.tlschs10038.workers.dev/mcp">Copy URL</button>
+            </div>
+            <ul class="mcp-facts" role="list">
+              <li><span class="fact-k">Protocol</span><span class="fact-v">MCP Streamable HTTP · JSON-RPC 2.0 · stateless</span></li>
+              <li><span class="fact-k">Server</span><span class="fact-v">global-format-tools v0.1.5 · 7 read-only tools</span></li>
+              <li><span class="fact-k">Access</span><span class="fact-v">Free · no authentication · no API key</span></li>
+              <li><span class="fact-k">Privacy</span><span class="fact-v">Inputs are not stored; identifier responses are masked</span></li>
+            </ul>
+            <details class="ref curl-ref">
+              <summary>Test the endpoint with curl</summary>
+              <div class="ref-body">
+                <div class="code-wrap">
+                  <pre class="code" id="code-curl" tabindex="0">curl -sS https://global-format-tools.tlschs10038.workers.dev/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'</pre>
+                  <button type="button" class="btn btn-sm btn-oncode copy-code" data-copy-el="code-curl">Copy</button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="config-block">
+            <div class="config-tabs" role="tablist" aria-label="MCP client configuration">
+              <button type="button" class="config-tab" role="tab" id="cfg-tab-claude-code" aria-controls="cfg-claude-code" aria-selected="true" data-config="claude-code">Claude Code</button>
+              <button type="button" class="config-tab" role="tab" id="cfg-tab-claude-desktop" aria-controls="cfg-claude-desktop" aria-selected="false" tabindex="-1" data-config="claude-desktop">Claude Desktop</button>
+              <button type="button" class="config-tab" role="tab" id="cfg-tab-cursor" aria-controls="cfg-cursor" aria-selected="false" tabindex="-1" data-config="cursor">Cursor</button>
+              <button type="button" class="config-tab" role="tab" id="cfg-tab-vscode" aria-controls="cfg-vscode" aria-selected="false" tabindex="-1" data-config="vscode">VS Code</button>
+            </div>
+            <div class="config-panels">
+              <div class="config-panel" role="tabpanel" id="cfg-claude-code" aria-labelledby="cfg-tab-claude-code" data-config="claude-code">
+                <p class="config-note">Add the server from your terminal, or place the same object under <code>mcpServers</code> in a project <code>.mcp.json</code>.</p>
+                <div class="code-wrap">
+                  <pre class="code" id="code-claude-code" tabindex="0">claude mcp add --transport http global-format-tools \
+  https://global-format-tools.tlschs10038.workers.dev/mcp</pre>
+                  <button type="button" class="btn btn-sm btn-oncode copy-code" data-copy-el="code-claude-code">Copy</button>
+                </div>
+              </div>
+              <div class="config-panel" role="tabpanel" id="cfg-claude-desktop" aria-labelledby="cfg-tab-claude-desktop" data-config="claude-desktop" hidden>
+                <p class="config-note">Add to <code>claude_desktop_config.json</code> (uses the <code>mcp-remote</code> bridge), or use Settings → Connectors → Add custom connector with the endpoint URL.</p>
+                <div class="code-wrap">
+                  <pre class="code" id="code-claude-desktop" tabindex="0">{
+  "mcpServers": {
+    "global-format-tools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://global-format-tools.tlschs10038.workers.dev/mcp"
+      ]
+    }
+  }
+}</pre>
+                  <button type="button" class="btn btn-sm btn-oncode copy-code" data-copy-el="code-claude-desktop">Copy</button>
+                </div>
+              </div>
+              <div class="config-panel" role="tabpanel" id="cfg-cursor" aria-labelledby="cfg-tab-cursor" data-config="cursor" hidden>
+                <p class="config-note">Create or edit <code>.cursor/mcp.json</code> in your project (or the global file under your home directory).</p>
+                <div class="code-wrap">
+                  <pre class="code" id="code-cursor" tabindex="0">{
+  "mcpServers": {
+    "global-format-tools": {
+      "url": "https://global-format-tools.tlschs10038.workers.dev/mcp"
+    }
+  }
+}</pre>
+                  <button type="button" class="btn btn-sm btn-oncode copy-code" data-copy-el="code-cursor">Copy</button>
+                </div>
+              </div>
+              <div class="config-panel" role="tabpanel" id="cfg-vscode" aria-labelledby="cfg-tab-vscode" data-config="vscode" hidden>
+                <p class="config-note">Create or edit <code>.vscode/mcp.json</code> in your workspace.</p>
+                <div class="code-wrap">
+                  <pre class="code" id="code-vscode" tabindex="0">{
+  "servers": {
+    "global-format-tools": {
+      "type": "http",
+      "url": "https://global-format-tools.tlschs10038.workers.dev/mcp"
+    }
+  }
+}</pre>
+                  <button type="button" class="btn btn-sm btn-oncode copy-code" data-copy-el="code-vscode">Copy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-head" id="mcp-tools-title">The seven tools</h3>
+        <div class="table-scroll">
+          <table class="tools-table" aria-labelledby="mcp-tools-title">
+            <thead>
+              <tr><th scope="col">Tool name</th><th scope="col">Title</th><th scope="col">What it checks</th><th scope="col">Example arguments</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">iban_format_validate</td><td>IBAN Format Validator</td><td>Country length and ISO 7064 mod-97 checksum</td><td class="mono">{"iban":"DE89370400440532013000"}</td></tr>
+              <tr><td class="mono">phone_format_validate</td><td>Phone E.164 Format Validator</td><td>E.164 shape and calling code region</td><td class="mono">{"phone":"+15550100123"}</td></tr>
+              <tr><td class="mono">postal_format_validate</td><td>Postal Code Format Validator</td><td>Country postal pattern match</td><td class="mono">{"country_code":"US","postal_code":"94105"}</td></tr>
+              <tr><td class="mono">email_format_validate</td><td>Email Format Validator</td><td>Address syntax and lowercased domain</td><td class="mono">{"email":"name@example.com"}</td></tr>
+              <tr><td class="mono">identifier_checksum_validate</td><td>Identifier Checksum Validator</td><td>ISIN, LEI, GTIN and ISBN checksums</td><td class="mono">{"kind":"isin","value":"US0378331005"}</td></tr>
+              <tr><td class="mono">country_facts</td><td>Country Facts Lookup</td><td>ISO codes, currency and calling code</td><td class="mono">{"country_code":"KR"}</td></tr>
+              <tr><td class="mono">business_days</td><td>Business Days Calculator</td><td>Weekday count or business-day shift</td><td class="mono">{"start_date":"2026-12-21","end_date":"2026-12-31"}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">All tools are read-only, take no authentication and return structured JSON with a <code>data_version</code> of 2026-12-20. If the endpoint ever becomes unavailable, every tool on this page keeps working because it runs locally.</p>
+      </div>
+    </section>
+
+    <section id="faq" class="section faq" aria-labelledby="faq-title">
+      <div class="wrap faq-wrap">
+        <header class="section-head">
+          <p class="eyebrow">Questions</p>
+          <h2 id="faq-title">Frequently asked questions</h2>
+        </header>
+        <div class="faq-list">
+          <details>
+            <summary>Are these validators free?</summary>
+            <div class="faq-answer"><p>Yes. All seven tools run in your browser with no account, no sign-up and no usage limit from this site. There are no ads, trackers or analytics scripts on this page.</p></div>
+          </details>
+          <details>
+            <summary>Is my input sent anywhere or stored?</summary>
+            <div class="faq-answer"><p>No. Every check runs locally in your browser with client-side JavaScript. What you type is never transmitted to a server, never written to cookies, localStorage or sessionStorage, and disappears when you close or refresh the page.</p></div>
+          </details>
+          <details>
+            <summary>Do these checks prove an IBAN, email address or identifier exists?</summary>
+            <div class="faq-answer"><p>No. They validate format and checksums only. A passing result does not confirm that an account, mailbox, company, security or book exists, was issued, belongs to anyone or can be used, and it does not replace financial or identity checks.</p></div>
+          </details>
+          <details>
+            <summary>Do the results match the Global Format Tools MCP server?</summary>
+            <div class="faq-answer"><p>Yes. Each tool mirrors the live server (global-format-tools v0.1.5, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,284 recorded MCP responses and requires an exact match.</p></div>
+          </details>
+          <details>
+            <summary>Why is the value shown with asterisks?</summary>
+            <div class="faq-answer"><p>The server masks identifiers before returning them: only the last two characters stay visible, with up to 12 leading asterisks. The browser tools do the same so responses look identical to MCP tool results.</p></div>
+          </details>
+          <details>
+            <summary>Which countries are supported for IBAN and postal codes?</summary>
+            <div class="faq-answer"><p>IBAN validation covers 40 countries, each with its own length table entry. Postal validation covers 26 countries and territories; the United Arab Emirates and Hong Kong are reported as not applicable because they do not use domestic postal codes in this dataset. Phone validation recognises 29 calling codes, and country facts cover 37 countries.</p></div>
+          </details>
+          <details>
+            <summary>How does the business days calculator treat weekends and holidays?</summary>
+            <div class="faq-answer"><p>Weekdays are Monday to Friday. Counting mode includes both the start and end date and skips Saturdays and Sundays; add mode moves forward or backward over weekends. Public holidays are not excluded, so the result is not a legal or contractual deadline.</p></div>
+          </details>
+          <details>
+            <summary>Can an AI agent run the same checks through MCP?</summary>
+            <div class="faq-answer"><p>Yes. Connect Claude Code, Claude Desktop, Cursor or VS Code to https://global-format-tools.tlschs10038.workers.dev/mcp over Streamable HTTP. The server is free, needs no API key and exposes the same seven tools.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <p class="footer-name">Global Format Tools</p>
+        <p class="footer-blurb">Browser-local format and checksum validators with exact parity to the Global Format Tools MCP server (v0.1.5).</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#toolkit">Toolkit</a>
+        <a href="#mcp">MCP Server</a>
+        <a href="#faq">FAQ</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/tlschs10038/global-format-web" rel="noopener noreferrer">Source on GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <p>Data version 2026-12-20 · No cookies · No analytics · No ads</p>
+        <p>Format and checksum validation only. Results never prove existence, issuance, ownership or usability. Not affiliated with ISO, ITU, SWIFT, GS1 or any registry.</p>
+        <p>© 2026 Global Format Tools</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

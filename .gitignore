@@ -1,0 +1,6 @@
+# Development scratch (live probe captures used to build test fixtures)
+_probe/
+# Screenshots and local test output
+_screens/
+*.log
+node_modules/

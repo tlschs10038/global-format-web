@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy &amp; Data Handling — Global Format Tools</title>
+  <meta name="description" content="Global Format Tools runs entirely in your browser. What you type is never sent, logged or stored — no cookies, no analytics, no ads, no third-party requests.">
+  <link rel="canonical" href="https://tlschs10038.github.io/global-format-web/privacy.html">
+  <meta name="robots" content="index, follow">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0e13" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Global Format Tools">
+  <meta property="og:title" content="Privacy &amp; Data Handling — Global Format Tools">
+  <meta property="og:description" content="Everything runs in your browser. Inputs are never sent, logged or stored.">
+  <meta property="og:url" content="https://tlschs10038.github.io/global-format-web/privacy.html">
+  <meta property="og:image" content="https://tlschs10038.github.io/global-format-web/assets/img/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy &amp; Data Handling — Global Format Tools">
+  <meta name="twitter:description" content="Everything runs in your browser. Inputs are never sent, logged or stored.">
+  <meta name="twitter:image" content="https://tlschs10038.github.io/global-format-web/assets/img/og-cover.png">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="Global Format Tools — home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false">
+          <rect class="bm-bg" width="32" height="32" rx="8"/>
+          <circle cx="15" cy="15" r="8" fill="none" stroke="#fff" stroke-width="1.5"/>
+          <path d="M7 15h16M15 7c2.5 2.2 3.8 4.9 3.8 8s-1.3 5.8-3.8 8M15 7c-2.5 2.2-3.8 4.9-3.8 8s1.3 5.8 3.8 8" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="24.5" cy="24.5" r="5.5" fill="#3b6cf6"/>
+          <path d="M22.1 24.6l1.7 1.7 3-3.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Global Format Tools</span>
+          <span class="brand-tag">MCP v0.1.5 parity</span>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="./#toolkit">Toolkit</a>
+        <a href="./#mcp">MCP Server</a>
+        <a href="./#faq">FAQ</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="https://github.com/tlschs10038/global-format-web" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="doc-page">
+    <div class="wrap doc-wrap">
+      <p class="eyebrow">Privacy</p>
+      <h1>Privacy &amp; data handling</h1>
+      <p class="doc-lede">Short version: everything you type on this site stays in your browser tab. It is never sent to a server, never logged and never stored.</p>
+
+      <div class="doc-callout">
+        <strong>No servers, no cookies, no analytics.</strong>
+        <span>This is a static GitHub Pages site. All seven validators run as client-side JavaScript on your device.</span>
+      </div>
+
+      <h2>What happens to your input</h2>
+      <p>When you type or paste a value into any tool, it is processed locally by JavaScript running on this page. The value is never transmitted to any server, never written to cookies, and never saved in <code>localStorage</code>, <code>sessionStorage</code>, IndexedDB or the URL. Refreshing or closing the tab discards it.</p>
+      <p>The page makes no network requests while you work: fonts, styles and scripts are all served from the same static site. There are no third-party embeds, CDN scripts, fonts or pixels.</p>
+
+      <h2>Cookies, analytics and advertising</h2>
+      <p>This site sets no cookies. It includes no analytics, no session recording, no fingerprinting, no ad network code and no <code>ads.txt</code>. Nothing on the page tracks you across sites or builds a profile.</p>
+
+      <h2>Hosting metadata</h2>
+      <p>This site is served by GitHub Pages from the public repository <span class="mono">tlschs10038/global-format-web</span>. Like any web host, GitHub receives standard request metadata (such as IP address, user agent and requested path) to deliver pages and protect its service, under GitHub's own privacy statement. The site owner does not receive or use that data, and it never includes what you type into a tool.</p>
+
+      <h2>About the MCP server</h2>
+      <p>This page also documents an optional companion service, the Global Format Tools MCP server at <span class="mono">https://global-format-tools.tlschs10038.workers.dev/mcp</span>, which runs on Cloudflare Workers. The website itself never calls that endpoint.</p>
+      <p>If you choose to connect an MCP client to the server, your tool inputs are sent there for validation. The server does not store tool inputs and masks identifiers in responses (only the last two characters remain visible). As with any hosted service, platform connection metadata is handled under Cloudflare's policies.</p>
+
+      <h2>Accuracy and limitations</h2>
+      <p>Every tool performs format and checksum validation only. A passing result does not prove that an IBAN, phone number, postal address, email address or identifier exists, was issued, belongs to anyone or can be used, and it does not replace financial, legal or identity checks. Country facts are static reference data compiled from public standards (ISO country and currency codes, ITU calling codes) and are not affiliated with or endorsed by ISO or ITU. Verify before making legal, tax, payment or shipping decisions.</p>
+
+      <h2>Changes</h2>
+      <p>If this policy changes, the updated text will be published on this page. The current data version for the tools is 2026-12-20. The source code is public on GitHub, so every claim here can be checked directly.</p>
+
+      <p class="doc-back"><a class="btn" href="./#toolkit">← Back to the toolkit</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <p class="footer-name">Global Format Tools</p>
+        <p class="footer-blurb">Browser-local format and checksum validators with exact parity to the Global Format Tools MCP server (v0.1.5).</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="./#toolkit">Toolkit</a>
+        <a href="./#mcp">MCP Server</a>
+        <a href="./#faq">FAQ</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="https://github.com/tlschs10038/global-format-web" rel="noopener noreferrer">Source on GitHub</a>
+      </nav>
+      <div class="footer-meta">
+        <p>Data version 2026-12-20 · No cookies · No analytics · No ads</p>
+        <p>Format and checksum validation only. Results never prove existence, issuance, ownership or usability. Not affiliated with ISO, ITU, SWIFT, GS1 or any registry.</p>
+        <p>© 2026 Global Format Tools</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,123 @@
+# Global Format Tools — web
+
+**Live:** https://tlschs10038.github.io/global-format-web/
+**MCP server:** https://global-format-tools.tlschs10038.workers.dev/mcp (v0.1.5)
+
+A static, browser-only toolkit for seven international format checks. Each tool mirrors the live **Global Format Tools** MCP server response shape exactly — same status names, masked values, disclaimers and error messages — while running 100% client-side. No input is transmitted, logged or stored.
+
+## Tools
+
+| Browser tool | MCP tool | Covers |
+| --- | --- | --- |
+| IBAN validator | `iban_format_validate` | Structure, 40-country length table, ISO 7064 mod-97 checksum |
+| Phone (E.164) | `phone_format_validate` | `+` and 7–15 digits; 29 supported calling codes and regions |
+| Postal code | `postal_format_validate` | 26 country patterns (AE/HK → `not_applicable`), alpha-2 or alpha-3 input |
+| Email address | `email_format_validate` | Local part ≤ 64, domain labels 1–63, alphabetic TLD ≥ 2, lowercased domain |
+| Identifier checksum | `identifier_checksum_validate` | ISIN (Luhn), LEI (mod 97-10), GTIN 8/12/13/14 (GS1), ISBN-10/13 |
+| Country facts | `country_facts` | 37 countries: ISO alpha-2/alpha-3/numeric, currency, calling code |
+| Business days | `business_days` | Inclusive weekday count (max 3,660 days) or ±366 business days |
+
+Reference data is pinned to `data_version` **2026-12-20**.
+
+## Pages and files
+
+```
+index.html              hub: hero, toolkit (7 tab panels), MCP setup, FAQ, JSON-LD
+privacy.html            privacy & data-handling statement
+404.html                GitHub Pages not-found page
+favicon.svg             icon
+robots.txt / sitemap.xml / llms.txt
+assets/css/style.css    light + automatic dark theme, responsive down to 320px
+assets/js/tools.js      pure engine (UMD): all 7 tools + arg validation + tables
+assets/js/app.js        UI controller (tabs, search, live results, copy, config tabs)
+assets/fonts/           self-hosted Inter variable font + OFL license
+assets/img/og-cover.png 1200×630 social card (rendered from scripts/og-cover.html)
+scripts/                OG renderer, fixture builder, dev utilities
+tests/                  unit + live-parity fixtures, static checks, E2E browser test
+```
+
+## Local preview
+
+Any static server works:
+
+```bash
+python3 -m http.server 8080
+# open http://127.0.0.1:8080/
+```
+
+## Tests
+
+### 1. Engine unit tests + live MCP parity
+
+```bash
+node tests/run-tests.js
+```
+
+Replays **1,284 recorded live MCP `tools/call` responses** (`tests/fixtures/live-cases.json`) against `assets/js/tools.js` and requires deep JSON equality, including `isError` messages. Also runs 59 structural assertions (table sizes: 40 IBAN countries, 29 calling codes, 26 postal countries, 37 country facts; every pattern compiles; every postal country has an alpha-3 mapping).
+
+Current result: **1284/1284 fixtures, 59/59 assertions**.
+
+Fixtures were captured directly from the live endpoint with `tools/call` (see `scripts/build_fixtures.py`; raw probe files stay in the git-ignored `_probe/` folder). They cover:
+
+- all 250 ISO alpha-2 codes for `country_facts`, `postal_format_validate` and `iban_format_validate`
+- all 215 ITU calling codes for `phone_format_validate`
+- valid, invalid, unsupported, malformed, over-length, missing-argument and edge-case inputs for every tool
+
+To refresh after a server change: probe the live endpoint again, save JSONL into `_probe/`, run `python3 scripts/build_fixtures.py`, and update any changed tables in `assets/js/tools.js` + the visible reference tables in `index.html`.
+
+### 2. Static compliance checks
+
+```bash
+node tests/check-static.js
+```
+
+Verifies: no AdSense/ads code or `ads.txt`, no `localStorage`/`sessionStorage`/cookie use in JS, no third-party resource loads, all required SEO/OG/Twitter meta, valid JSON-LD (`WebApplication` + 8-question `FAQPage`), existing files, PNG dimensions (1200×630), labelled inputs, skip link, MCP config docs, sitemap/robots/llms content.
+
+### 3. Browser E2E (Puppeteer, local or live)
+
+```bash
+# local static server spun up inside the test
+node tests/e2e.js
+
+# or against the deployed site
+BASE_URL=https://tlschs10038.github.io/global-format-web/ node tests/e2e.js
+```
+
+Runs at **1280×900** and **390×844** (plus a 320px overflow sanity check) and asserts:
+
+- 0 console errors / page errors / failed requests
+- 0 horizontal overflow on home, every tool panel, privacy page, 320px
+- 0 interactive targets smaller than 32×32 px (links, buttons, inputs, summaries, tabs)
+- initial IBAN sample result, each tool's Sample flow, invalid email path, identifier kind switching, business-days add mode (`2026-12-28`), postal `not_applicable`, country browse grid, search filter, MCP config tabs, privacy page statement.
+
+Screenshots can be written with `SHOTS=/some/dir node tests/e2e.js`.
+
+> In this workspace the bundled Chrome headless shell needs the sysroot libs:
+> `LD_LIBRARY_PATH=/workspace/.tools/sysroot/usr/lib/x86_64-linux-gnu:/workspace/.tools/sysroot/lib/x86_64-linux-gnu NODE_PATH=/workspace/.tools/node_modules /workspace/.tools/node-v26.15.0-linux-x64/bin/node tests/e2e.js`
+
+### Render the OG cover
+
+```bash
+node scripts/render-og.js   # writes assets/img/og-cover.png (1200×630)
+```
+
+## Deployment
+
+GitHub Pages, branch `main`, root folder. The repository is self-contained (no build step). After pushing:
+
+```bash
+gh api -X POST repos/tlschs10038/global-format-web/pages -f 'source[branch]=main' -f 'source[path]=/'
+gh api -X PUT  repos/tlschs10038/global-format-web/pages -f 'source[branch]=main' -f 'source[path]=/'
+```
+
+## Design & privacy constraints
+
+- **No ads / AdSense / `ads.txt`** — do not add ad code before an AdSense approval exists for this property.
+- **No storage of user input** — no cookies, `localStorage`, `sessionStorage`, IndexedDB or URL parameters; tool inputs live only in memory while the tab is open.
+- **No network calls while validating** — `tools.js` has zero `fetch`/`XMLHttpRequest` usage; fonts and styles are self-hosted.
+- **Accessibility** — skip link, `id="main"`, labelled inputs, explicit button names, `aria-live` result summary, 32px+ touch targets, keyboard-navigable tabs and search (`/` focuses search, arrows move between tools).
+- **Disclaimers** — every result states that validation is format/checksum only and never proves existence, issuance, ownership or usability. MCP results keep the server's own disclaimer text.
+
+## License / attribution
+
+Inter font is bundled under the SIL Open Font License (`assets/fonts/OFL.txt`). Country facts are compiled from public standards; this project is not affiliated with ISO, ITU, SWIFT or GS1.

@@ -1,0 +1,41 @@
+# Global Format Tools
+
+> Free browser-local validators for international formats and checksums: IBAN, E.164 phone numbers, postal codes, email addresses, ISIN/LEI/GTIN/ISBN identifiers, ISO country facts and business days. The site mirrors the live Global Format Tools MCP server (v0.1.5, data_version 2026-12-20) and runs 100% client-side with no input stored or transmitted.
+
+Canonical site: https://tlschs10038.github.io/global-format-web/
+Source: https://github.com/tlschs10038/global-format-web
+Privacy: https://tlschs10038.github.io/global-format-web/privacy.html
+MCP endpoint: https://global-format-tools.tlschs10038.workers.dev/mcp
+
+## Tools (browser UI + same logic in MCP)
+
+All browser tools write nothing to cookies, localStorage or sessionStorage and make no network requests while validating. Results use the same JSON fields as the MCP server, including masked values and disclaimers.
+
+- IBAN Format Validator (`iban_format_validate`): structure, 40-country length table, ISO 7064 mod-97 checksum. Input: `{"iban":"DE89370400440532013000"}`. Section on page: `/#iban`
+- Phone E.164 Format Validator (`phone_format_validate`): E.164 shape (+ and 7–15 digits) plus 29 supported calling codes. Input: `{"phone":"+15550100123"}`. Section: `/#phone`
+- Postal Code Format Validator (`postal_format_validate`): pattern match for 26 countries/territories; AE and HK return `not_applicable`. Accepts alpha-2 or alpha-3. Input: `{"country_code":"US","postal_code":"94105"}`. Section: `/#postal`
+- Email Format Validator (`email_format_validate`): syntax check (local part ≤64, labels 1–63, alphabetic TLD ≥2) and lowercased domain. Input: `{"email":"name@example.com"}`. Section: `/#email`
+- Identifier Checksum Validator (`identifier_checksum_validate`): ISIN (Luhn), LEI (mod 97-10), GTIN 8/12/13/14 (GS1 mod-10), ISBN-10/13. Input: `{"kind":"isin","value":"US0378331005"}`. Section: `/#identifier`
+- Country Facts Lookup (`country_facts`): 37 countries — ISO alpha-2/alpha-3/numeric, currency, calling code. Input: `{"country_code":"KR"}`. Section: `/#country`
+- Business Days Calculator (`business_days`): weekday count inclusive (limit 3,660 days) or add −366..366 business days; weekends only, public holidays not excluded. Input: `{"start_date":"2026-12-21","end_date":"2026-12-31"}`. Section: `/#business-days`
+
+## MCP connection
+
+Streamable HTTP, JSON-RPC 2.0, stateless, free, no authentication.
+
+Claude Code:
+`claude mcp add --transport http global-format-tools https://global-format-tools.tlschs10038.workers.dev/mcp`
+
+Cursor (`.cursor/mcp.json`):
+```json
+{"mcpServers":{"global-format-tools":{"url":"https://global-format-tools.tlschs10038.workers.dev/mcp"}}}
+```
+
+VS Code (`.vscode/mcp.json`):
+```json
+{"servers":{"global-format-tools":{"type":"http","url":"https://global-format-tools.tlschs10038.workers.dev/mcp"}}}
+```
+
+## Limits
+
+Validation is format/checksum only. Results never prove existence, issuance, ownership or usability and do not replace financial, legal or identity checks. Country facts are static reference data compiled from public standards; not affiliated with ISO or ITU. MCP server inputs are not stored; identifier responses are masked.

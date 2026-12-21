@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: "Inter";
+    src: url("../assets/fonts/inter-var.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    background: #0a1018;
+    color: #eef4fa;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: linear-gradient(120deg, rgba(0,0,0,0.9), rgba(0,0,0,0.15) 75%);
+    mask-image: linear-gradient(120deg, rgba(0,0,0,0.9), rgba(0,0,0,0.15) 75%);
+  }
+  .glow {
+    position: absolute; width: 640px; height: 640px; right: -180px; top: -260px;
+    background: radial-gradient(circle, rgba(59,108,246,0.34), rgba(59,108,246,0) 65%);
+    filter: blur(4px);
+  }
+  .wrap { position: absolute; inset: 0; padding: 58px 72px 52px; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 14px; }
+  .top svg { flex: none; }
+  .brand { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+  .pill {
+    margin-left: 4px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px; color: #9fb2c6; border: 1px solid #2a3a4e; border-radius: 999px;
+    padding: 5px 12px; background: rgba(17,26,37,0.8);
+  }
+  h1 {
+    margin-top: 46px;
+    font-size: 60px; line-height: 1.06; font-weight: 660; letter-spacing: -0.035em;
+    max-width: 690px; white-space: nowrap;
+  }
+  h1 span { color: #8fb2ff; }
+  .stack {
+    margin-top: 26px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 16.5px; line-height: 1.75; color: #a9bbcd;
+    max-width: 620px;
+  }
+  .stack b { color: #d8e4f1; font-weight: 500; }
+  .foot {
+    margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+    gap: 20px; padding-top: 20px; border-top: 1px solid #1f2c3c;
+    font-size: 15px; color: #9fb2c6;
+  }
+  .foot .url { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; color: #8fb2ff; }
+  .card {
+    position: absolute; right: 66px; top: 148px; width: 356px;
+    background: #101924; border: 1px solid #243447; border-radius: 18px;
+    padding: 20px 20px 18px;
+    box-shadow: 0 30px 70px -30px rgba(0,0,0,0.8);
+  }
+  .card .label {
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase; color: #7f93a8;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 10px;
+    padding: 5px 12px 5px 9px; border-radius: 999px; font-size: 14px; font-weight: 640;
+    color: #63d69a; background: rgba(76,195,138,0.13); border: 1px solid #235a41;
+  }
+  .badge i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: block; }
+  .summary { margin-top: 12px; font-size: 15px; line-height: 1.45; color: #d7e2ee; }
+  .field {
+    margin-top: 14px; padding: 11px 12px; border-radius: 9px;
+    background: #0a1119; border: 1px solid #1f2e3f;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; color: #95a9bd;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .field b { color: #eef4fa; font-weight: 600; letter-spacing: 0.06em; }
+  .rows { margin-top: 14px; display: grid; gap: 9px; }
+  .row { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: #c8d6e5; }
+  .row svg { flex: none; }
+  .row span { color: #7f93a8; margin-left: auto; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="top">
+      <svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#18273a"/>
+        <circle cx="15" cy="15" r="8" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+        <path d="M7 15h16M15 7c2.5 2.2 3.8 4.9 3.8 8s-1.3 5.8-3.8 8M15 7c-2.5 2.2-3.8 4.9-3.8 8s1.3 5.8 3.8 8" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="24.5" cy="24.5" r="5.5" fill="#5b86ff"/>
+        <path d="M22.1 24.6l1.7 1.7 3-3.2" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand">Global Format Tools</span>
+      <span class="pill">MCP v0.1.5 parity</span>
+    </div>
+    <h1>Seven format checks.<br><span>One browser tab.</span></h1>
+    <p class="stack">IBAN · E.164 phone · Postal codes · Email<br><b>ISIN / LEI / GTIN / ISBN · Country facts · Business days</b></p>
+    <div class="foot">
+      <span>100% client-side · no input stored · free</span>
+      <span class="url">tlschs10038.github.io/global-format-web</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="label">Result</div>
+    <div class="badge"><i></i>Valid format</div>
+    <p class="summary">IBAN · DE · 22 / 22 characters · mod-97 check passed</p>
+    <div class="field"><span>Masked value</span><b>************00</b></div>
+    <div class="rows">
+      <div class="row"><svg width="17" height="17" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#4cc38a" opacity=".18"/><path d="M5.7 10.3l2.8 2.8 5.8-6" fill="none" stroke="#63d69a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Structure<span>ok</span></div>
+      <div class="row"><svg width="17" height="17" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#4cc38a" opacity=".18"/><path d="M5.7 10.3l2.8 2.8 5.8-6" fill="none" stroke="#63d69a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Country length<span>22 / 22</span></div>
+      <div class="row"><svg width="17" height="17" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#4cc38a" opacity=".18"/><path d="M5.7 10.3l2.8 2.8 5.8-6" fill="none" stroke="#63d69a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Mod-97 checksum<span>passed</span></div>
+    </div>
+  </div>
+</body>
+</html>
