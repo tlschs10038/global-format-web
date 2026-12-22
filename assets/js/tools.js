@@ -1,6 +1,6 @@
 /*!
  * Global Format Tools — browser-local engine
- * Mirrors the live "Global Format Tools" MCP server (v0.1.7, data_version 2026-12-20).
+ * Mirrors the live "Global Format Tools" MCP server (v0.1.12, data_version 2026-12-20).
  * Everything here runs in the browser. No input is ever transmitted or stored.
  * UMD wrapper: window.GlobalFormatTools in browsers, module.exports in Node (tests).
  */
@@ -22,6 +22,14 @@
   var IBAN_HINT_UK = 'Use ISO alpha-2 GB instead of UK.';
   var PHONE_HINT_E164 =
     'E.164 needs + and country code; convert national numbers first (e.g., KR 010-0000-0000 → +82100000000).';
+  var PHONE_HINT_TRUNK_ZERO =
+    'Drop the leading 0 after the country code (e.g. KR 010-0000-0000 -> +82100000000).';
+  var POSTAL_HINT_DIGITS =
+    'Send postal_code as a string to preserve leading zeros (a JSON number drops them).';
+  var KOREA_HINT_COUNTRY_FACTS =
+    'Korea is ambiguous: use KR for South Korea (KP/North Korea is not in the supported table).';
+  var KOREA_HINT_POSTAL =
+    'Korea is ambiguous: use KR for South Korea (KP/North Korea is not supported).';
   var EMAIL_HINT_NAME = 'Extract the bare address before validating.';
   var COUNTRY_DISCLAIMER =
     'Static reference facts compiled from public standards (ISO country/currency codes, ITU calling codes); not affiliated with ISO or ITU. Verify before legal, tax, payment or shipping decisions.';
@@ -156,9 +164,11 @@
 
   var COUNTRY_BY_A2 = {};
   var COUNTRY_BY_A3 = {};
+  var COUNTRY_BY_NAME = {};
   COUNTRY_FACTS.forEach(function (c) {
     COUNTRY_BY_A2[c.code] = c;
     COUNTRY_BY_A3[c.alpha3] = c;
+    COUNTRY_BY_NAME[c.name.toLowerCase()] = c;
   });
 
   /* ------------------------------------------------------------------ *
@@ -322,6 +332,32 @@
       };
     }
 
+    var national = digits.slice(matched.length);
+    // Italy (+39) keeps geographic numbers that start with 0; every other code rejects a trunk 0.
+    if (national.charAt(0) === '0' && matched !== '39') {
+      return {
+        status: 'invalid_format',
+        valid_format: false,
+        calling_code: '+' + matched,
+        reason: 'National trunk leading 0 must be dropped in E.164.',
+        hint: PHONE_HINT_TRUNK_ZERO,
+        masked: masked,
+        data_version: DATA_VERSION,
+        disclaimer: VALIDATION_DISCLAIMER
+      };
+    }
+    if (matched === '1' && national.charAt(0) === '1') {
+      return {
+        status: 'invalid_format',
+        valid_format: false,
+        calling_code: '+' + matched,
+        reason: 'North American area code cannot start with 0 or 1.',
+        masked: masked,
+        data_version: DATA_VERSION,
+        disclaimer: VALIDATION_DISCLAIMER
+      };
+    }
+
     return {
       status: 'valid_format',
       valid_format: true,
@@ -336,14 +372,27 @@
   }
 
   function validatePostal(countryCode, postalCode) {
-    var cc = String(countryCode).trim().toUpperCase();
+    var rawCc = String(countryCode).trim();
+    var cc = rawCc.toUpperCase();
     var pc = String(postalCode).trim().toUpperCase();
     var resolved = null;
+    var byName = COUNTRY_BY_NAME[rawCc.toLowerCase()];
 
     if (/^[A-Z]{2}$/.test(cc)) {
       resolved = cc === 'UK' ? 'GB' : cc;
     } else if (POSTAL_ALPHA3[cc]) {
       resolved = POSTAL_ALPHA3[cc];
+    } else if (byName) {
+      resolved = byName.code;
+    } else if (cc === 'KOREA') {
+      return {
+        status: 'invalid_format',
+        valid_format: false,
+        reason: 'country_code must be ISO alpha-2.',
+        hint: KOREA_HINT_POSTAL,
+        data_version: DATA_VERSION,
+        disclaimer: VALIDATION_DISCLAIMER
+      };
     } else {
       return {
         status: 'invalid_format',
@@ -379,14 +428,16 @@
     }
 
     var valid = new RegExp(pattern).test(pc);
-    return {
+    var out = {
       status: valid ? 'valid_format' : 'invalid_format',
       valid_format: valid,
       country_code: resolved,
-      pattern: pattern,
-      data_version: DATA_VERSION,
-      disclaimer: VALIDATION_DISCLAIMER
+      pattern: pattern
     };
+    if (!valid && /^\d+$/.test(pc)) out.hint = POSTAL_HINT_DIGITS;
+    out.data_version = DATA_VERSION;
+    out.disclaimer = VALIDATION_DISCLAIMER;
+    return out;
   }
 
   var EMAIL_ATOM = "[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+";
@@ -581,15 +632,16 @@
   }
 
   function countryFacts(countryCode) {
-    var cc = String(countryCode).trim().toUpperCase();
+    var raw = String(countryCode).trim();
+    var cc = raw.toUpperCase();
     if (cc === 'UK') cc = 'GB';
-    var row = COUNTRY_BY_A2[cc] || COUNTRY_BY_A3[cc];
+    var row = COUNTRY_BY_A2[cc] || COUNTRY_BY_A3[cc] || COUNTRY_BY_NAME[raw.toLowerCase()];
     if (!row) {
       return {
         status: 'unsupported_country',
         valid_format: false,
         country_code: cc,
-        hint: VALIDATION_HINT_COUNTRY,
+        hint: cc === 'KOREA' ? KOREA_HINT_COUNTRY_FACTS : VALIDATION_HINT_COUNTRY,
         reason: 'Country is not in the supported static table.',
         data_version: DATA_VERSION,
         disclaimer: VALIDATION_DISCLAIMER
@@ -647,15 +699,22 @@
     if (hasAdd) {
       var n = addDays;
       if (n === 0) {
-        return {
+        var zeroOut = {
           status: 'ok',
           start_date: start.iso,
           add_business_days: 0,
-          result_date: start.iso,
-          excludes: BUSINESS_DAYS_EXCLUDES,
-          data_version: DATA_VERSION,
-          disclaimer: BUSINESS_DAYS_DISCLAIMER
+          result_date: start.iso
         };
+        var startWd = new Date(start.ms).getUTCDay();
+        if (startWd === 0 || startWd === 6) {
+          zeroOut.warnings = [
+            'add_days is 0 so start_date is returned unchanged, but it falls on a weekend.'
+          ];
+        }
+        zeroOut.excludes = BUSINESS_DAYS_EXCLUDES;
+        zeroOut.data_version = DATA_VERSION;
+        zeroOut.disclaimer = BUSINESS_DAYS_DISCLAIMER;
+        return zeroOut;
       }
       var step = n > 0 ? 1 : -1;
       var left = Math.abs(n);
@@ -724,7 +783,7 @@
     postal_format_validate: {
       allowed: ['country_code', 'postal_code'],
       required: ['country_code', 'postal_code'],
-      max: { country_code: 3, postal_code: 20 },
+      max: { country_code: 40, postal_code: 20 },
       example: '{country_code:"US",postal_code:"94105"}'
     },
     email_format_validate: {
@@ -742,7 +801,7 @@
     country_facts: {
       allowed: ['country_code'],
       required: ['country_code'],
-      max: { country_code: 3 },
+      max: { country_code: 40 },
       example: '{country_code:"KR"}'
     },
     business_days: {

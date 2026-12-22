@@ -149,6 +149,48 @@ check(
   engine.execute('business_days', { start_date: '2026-1-5', end_date: '2026-1-10' }).result.start_date === '2026-01-05'
 );
 
+// v0.1.12 parity invariants (also covered by the live fixtures above).
+check(
+  'v0.1.12 country_facts accepts country name',
+  engine.execute('country_facts', { country_code: 'South Korea' }).result.country_code === 'KR'
+);
+check(
+  'v0.1.12 postal accepts country name',
+  engine.execute('postal_format_validate', { country_code: 'Germany', postal_code: '10115' }).result.country_code === 'DE'
+);
+check(
+  'v0.1.12 postal Korea ambiguity hint',
+  (engine.execute('postal_format_validate', { country_code: 'Korea', postal_code: '12345' }).result.hint || '').indexOf('Korea is ambiguous') === 0
+);
+check(
+  'v0.1.12 postal digit-only invalid hint',
+  engine.execute('postal_format_validate', { country_code: 'US', postal_code: '9410' }).result.hint ===
+    'Send postal_code as a string to preserve leading zeros (a JSON number drops them).'
+);
+check(
+  'v0.1.12 phone trunk leading 0 rejected',
+  engine.execute('phone_format_validate', { phone: '+490301234567' }).result.reason ===
+    'National trunk leading 0 must be dropped in E.164.'
+);
+check(
+  'v0.1.12 phone Italy leading 0 allowed',
+  engine.execute('phone_format_validate', { phone: '+390612345678' }).result.valid_format === true
+);
+check(
+  'v0.1.12 phone +1 area code 1 rejected',
+  engine.execute('phone_format_validate', { phone: '+11234567' }).result.reason ===
+    'North American area code cannot start with 0 or 1.'
+);
+check(
+  'v0.1.12 business_days add 0 on weekend warns',
+  Array.isArray(engine.execute('business_days', { start_date: '2026-12-19', add_days: 0 }).result.warnings) &&
+    engine.execute('business_days', { start_date: '2026-12-19', add_days: 0 }).result.warnings.length === 1
+);
+check(
+  'v0.1.12 country name input capped at 40 characters',
+  /max 40 characters/.test(engine.execute('country_facts', { country_code: 'A'.repeat(41) }).error || '')
+);
+
 let assertionFail = 0;
 for (const a of assertions) {
   if (!a.ok) {
