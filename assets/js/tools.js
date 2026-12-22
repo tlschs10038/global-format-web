@@ -1,6 +1,6 @@
 /*!
  * Global Format Tools — browser-local engine
- * Mirrors the live "Global Format Tools" MCP server (v0.1.12, data_version 2026-12-20).
+ * Mirrors the live "Global Format Tools" MCP server (v0.1.14, data_version 2026-12-20).
  * Everything here runs in the browser. No input is ever transmitted or stored.
  * UMD wrapper: window.GlobalFormatTools in browsers, module.exports in Node (tests).
  */
