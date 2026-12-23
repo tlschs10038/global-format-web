@@ -1,6 +1,6 @@
 # Global Format Tools
 
-> Free browser-local validators for international formats and checksums: IBAN, E.164 phone numbers, postal codes, email addresses, ISIN/LEI/GTIN/ISBN identifiers, ISO country facts and business days. The site mirrors the live Global Format Tools MCP server (v0.1.14, data_version 2026-12-20) and runs 100% client-side with no input stored or transmitted.
+> Free browser-local validators for international formats and checksums: IBAN, E.164 phone numbers, postal codes, email addresses, ISIN/LEI/GTIN/ISBN identifiers, ISO country facts and business days. The site mirrors the live Global Format Tools MCP server (v0.1.16, data_version 2026-12-20) and runs 100% client-side with no input stored or transmitted.
 
 Canonical site: https://tlschs10038.github.io/global-format-web/
 Source: https://github.com/tlschs10038/global-format-web
@@ -9,7 +9,7 @@ MCP endpoint: https://global-format-tools.tlschs10038.workers.dev/mcp
 
 ## Tools (browser UI + same logic in MCP)
 
-All browser tools write nothing to cookies, localStorage or sessionStorage and make no network requests while validating. Results use the same JSON fields as the MCP server, including `status`, `reason`, `hint`, `masked` and the short `disclaimer` (`Format/checksum only; does not verify existence, issuance, ownership or usability. Inputs are not stored; identifier responses are masked.`).
+All browser tools write nothing to cookies, localStorage or sessionStorage and make no network requests while validating. Results use the same JSON fields as the MCP server, including `status`, `reason`, `hint`, `masked` and the short `disclaimer` (`Format/checksum only; does not verify existence, issuance, ownership or usability. Inputs are not stored; identifier responses are masked.`). Unsupported input (`status: "unsupported_country"` or `"not_applicable"`) returns `valid_format: null` (not `false`; the format was not judged) with `hint` ending `valid_format is null (not false): the format was not judged, so do not report this input as invalid.`, and `unsupported_country` also lists what is supported (`supported_country_codes` for IBAN/postal/country_facts, `supported_calling_codes` for phone).
 
 - IBAN Format Validator (`iban_format_validate`): structure, 40-country length table, ISO 7064 mod-97 checksum. Unsupported countries explain the ISO alpha-2 fix (`Use ISO alpha-2 country codes.`; `UK` → `Use ISO alpha-2 GB instead of UK.`). Input: `{"iban":"DE89370400440532013000"}`. Section on page: `/#iban`
 - Phone E.164 Format Validator (`phone_format_validate`): E.164 shape (+ and 7–15 digits) plus 29 supported calling codes. Invalid shape adds `hint`: `E.164 needs + and country code; convert national numbers first (e.g., KR 010-0000-0000 → +82100000000).` A national number starting with 0 after the calling code returns `invalid_format` with reason `National trunk leading 0 must be dropped in E.164.` and a `hint` (Italy +39 is exempt); +1 numbers whose national part starts with 1 return `invalid_format` with reason `North American area code cannot start with 0 or 1.` Input: `{"phone":"+15550100123"}`. Section: `/#phone`

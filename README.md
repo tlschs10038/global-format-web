@@ -1,13 +1,13 @@
 # Global Format Tools — web
 
 **Live:** https://tlschs10038.github.io/global-format-web/
-**MCP server:** https://global-format-tools.tlschs10038.workers.dev/mcp (v0.1.14)
+**MCP server:** https://global-format-tools.tlschs10038.workers.dev/mcp (v0.1.16)
 
 A static, browser-only toolkit for seven international format checks. Each tool mirrors the live **Global Format Tools** MCP server response shape exactly — same status names, masked values, disclaimers, hints and error messages — while running 100% client-side. No input is transmitted, logged or stored.
 
-Parity is with server **v0.1.14** (data_version 2026-12-20): the shorter validator `disclaimer` (`Format/checksum only; does not verify existence, issuance, ownership or usability. Inputs are not stored; identifier responses are masked.`), `hint` fields on invalid or unsupported input (E.164 conversion for phone, bare address for `Name <a@b.com>` email, ISO alpha-2 for unsupported countries, drop a trunk leading 0 for phone, string postal codes for digit-only invalid postal input), `UK` mapped to `GB` in `country_facts` and `postal_format_validate` (IBAN reports `UK` as unsupported with a hint to use `GB`), country names accepted alongside ISO alpha-2/alpha-3 in `country_facts` and `postal_format_validate` (case-insensitive, up to 40 characters), the `+1` North American area-code check and national trunk-zero check (Italy exempt), `business_days` returning `inclusive: true` and `counting: "both_endpoints_included"` (plus a warning when `add_days: 0` falls on a weekend), and `business_days` dates normalized from `YYYYMMDD`, `YYYY/MM/DD`, `YYYY.MM.DD` and non-padded forms.
+Parity is with server **v0.1.16** (data_version 2026-12-20): the shorter validator `disclaimer` (`Format/checksum only; does not verify existence, issuance, ownership or usability. Inputs are not stored; identifier responses are masked.`), `hint` fields on invalid or unsupported input (E.164 conversion for phone, bare address for `Name <a@b.com>` email, ISO alpha-2 for unsupported countries, drop a trunk leading 0 for phone, string postal codes for digit-only invalid postal input), `UK` mapped to `GB` in `country_facts` and `postal_format_validate` (IBAN reports `UK` as unsupported with a hint to use `GB`), country names accepted alongside ISO alpha-2/alpha-3 in `country_facts` and `postal_format_validate` (case-insensitive, up to 40 characters), the `+1` North American area-code check and national trunk-zero check (Italy exempt), `business_days` returning `inclusive: true` and `counting: "both_endpoints_included"` (plus a warning when `add_days: 0` falls on a weekend), and `business_days` dates normalized from `YYYYMMDD`, `YYYY/MM/DD`, `YYYY.MM.DD` and non-padded forms.
 
-Server v0.1.14 (2026-12-23) changed wording only — no response fields or logic changed: the server `instructions` were rewritten ("no auth, API key, signup or payment; call tools directly", companion Korea Tools link) and the `email_format_validate` description now states "Email syntax ONLY; cannot check whether a mailbox exists or can receive mail (no tool here can)". All 1,351 recorded responses replayed against the live v0.1.14 endpoint on 2026-12-23 with an exact match.
+Server v0.1.16 (2026-12-23) changed the unsupported / not-applicable responses (every other response is unchanged): `unsupported_country` and `not_applicable` now return `valid_format: null` (not `false` — the format was not judged) and append `valid_format is null (not false): the format was not judged, so do not report this input as invalid.` to `hint`; unsupported responses also list what is supported (`supported_country_codes`: IBAN 40, postal 24, country_facts 37; `supported_calling_codes`: phone 29). Metadata changed too: Korean-first titles and descriptions, `outputSchema` on all 7 tools, and server instructions with the tool map, batch up to 5 tools/call requests, limits (POST ≤8192 bytes, stateless, GET /mcp → 405) and the null-`valid_format` note. All 1,351 recorded responses were recaptured from the live v0.1.16 endpoint on 2026-12-23 and the engine matches every one exactly.
 
 ## Tools
 
@@ -57,9 +57,9 @@ python3 -m http.server 8080
 node tests/run-tests.js
 ```
 
-Replays **1,351 recorded live MCP `tools/call` responses** (`tests/fixtures/live-cases.json`, captured from v0.1.14) against `assets/js/tools.js` and requires deep JSON equality, including `isError` messages. Also runs 67 structural assertions (table sizes: 40 IBAN countries, 29 calling codes, 26 postal countries, 37 country facts; every pattern compiles; every postal country has an alpha-3 mapping; v0.1.7 hint, UK alias, inclusive business-day and short-disclaimer invariants).
+Replays **1,351 recorded live MCP `tools/call` responses** (`tests/fixtures/live-cases.json`, captured from v0.1.16) against `assets/js/tools.js` and requires deep JSON equality, including `isError` messages. Also runs 85 structural assertions (table sizes: 40 IBAN countries, 29 calling codes, 26 postal countries, 37 country facts; every pattern compiles; every postal country has an alpha-3 mapping; v0.1.7 hint, UK alias, inclusive business-day, v0.1.16 null-valid_format/supported-list invariants and short-disclaimer invariants).
 
-Current result: **1351/1351 fixtures, 76/76 assertions**.
+Current result: **1351/1351 fixtures, 85/85 assertions**.
 
 Fixtures were captured directly from the live endpoint with `tools/call` (see `scripts/build_fixtures.py`; raw probe files stay in the git-ignored `_probe/` folder). They cover:
 

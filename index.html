@@ -46,7 +46,7 @@
     "browserRequirements": "Requires JavaScript. Runs entirely client-side.",
     "isAccessibleForFree": true,
     "inLanguage": "en",
-    "softwareVersion": "0.1.14",
+    "softwareVersion": "0.1.16",
     "featureList": [
       "IBAN format and mod-97 checksum validator (40 countries)",
       "E.164 phone number format validator (29 calling codes)",
@@ -103,7 +103,7 @@
         "name": "Do the results match the Global Format Tools MCP server?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Each tool mirrors the live server (global-format-tools v0.1.14, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,351 recorded MCP responses and requires an exact match."
+          "text": "Yes. Each tool mirrors the live server (global-format-tools v0.1.16, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,351 recorded MCP responses and requires an exact match."
         }
       },
       {
@@ -157,7 +157,7 @@
         </svg>
         <span class="brand-text">
           <span class="brand-name">Global Format Tools</span>
-          <span class="brand-tag">MCP v0.1.14 parity</span>
+          <span class="brand-tag">MCP v0.1.16 parity</span>
         </span>
       </a>
       <nav class="top-nav" aria-label="Primary">
@@ -318,7 +318,7 @@
               <details class="ref">
                 <summary>Supported calling codes (29)</summary>
                 <div class="ref-body">
-                  <p class="ref-note">Calling codes recognised by the server. Other valid E.164 numbers return <code>unsupported_country</code>.</p>
+                  <p class="ref-note">Calling codes recognised by the server. Other valid E.164 numbers return <code>unsupported_country</code> with <code>valid_format: null</code> (not judged) and the supported list.</p>
                   <div class="ref-grid">
                     <span class="ref-chip">+1 North America (shared)</span><span class="ref-chip">+7 Russia/Kazakhstan (shared)</span><span class="ref-chip">+20 Egypt</span><span class="ref-chip">+27 South Africa</span><span class="ref-chip">+31 Netherlands</span><span class="ref-chip">+32 Belgium</span><span class="ref-chip">+33 France</span><span class="ref-chip">+34 Spain</span><span class="ref-chip">+39 Italy</span><span class="ref-chip">+44 United Kingdom</span><span class="ref-chip">+49 Germany</span><span class="ref-chip">+52 Mexico</span><span class="ref-chip">+55 Brazil</span><span class="ref-chip">+61 Australia</span><span class="ref-chip">+62 Indonesia</span><span class="ref-chip">+63 Philippines</span><span class="ref-chip">+65 Singapore</span><span class="ref-chip">+81 Japan</span><span class="ref-chip">+82 South Korea</span><span class="ref-chip">+84 Vietnam</span><span class="ref-chip">+86 China</span><span class="ref-chip">+90 Türkiye</span><span class="ref-chip">+91 India</span><span class="ref-chip">+92 Pakistan</span><span class="ref-chip">+852 Hong Kong</span><span class="ref-chip">+886 Taiwan</span><span class="ref-chip">+966 Saudi Arabia</span><span class="ref-chip">+971 United Arab Emirates</span><span class="ref-chip">+972 Israel</span>
                   </div>
@@ -642,7 +642,7 @@
             </div>
             <ul class="mcp-facts" role="list">
               <li><span class="fact-k">Protocol</span><span class="fact-v">MCP Streamable HTTP · JSON-RPC 2.0 · stateless</span></li>
-              <li><span class="fact-k">Server</span><span class="fact-v">global-format-tools v0.1.14 · 7 read-only tools</span></li>
+              <li><span class="fact-k">Server</span><span class="fact-v">global-format-tools v0.1.16 · 7 read-only tools</span></li>
               <li><span class="fact-k">Access</span><span class="fact-v">Free · no authentication · no API key</span></li>
               <li><span class="fact-k">Privacy</span><span class="fact-v">Inputs are not stored; identifier responses are masked</span></li>
             </ul>
@@ -767,7 +767,7 @@
           </details>
           <details>
             <summary>Do the results match the Global Format Tools MCP server?</summary>
-            <div class="faq-answer"><p>Yes. Each tool mirrors the live server (global-format-tools v0.1.14, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,351 recorded MCP responses and requires an exact match.</p></div>
+            <div class="faq-answer"><p>Yes. Each tool mirrors the live server (global-format-tools v0.1.16, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,351 recorded MCP responses and requires an exact match.</p></div>
           </details>
           <details>
             <summary>Why is the value shown with asterisks?</summary>
@@ -794,7 +794,7 @@
     <div class="wrap footer-grid">
       <div class="footer-brand">
         <p class="footer-name">Global Format Tools</p>
-        <p class="footer-blurb">Browser-local format and checksum validators with exact parity to the Global Format Tools MCP server (v0.1.14).</p>
+        <p class="footer-blurb">Browser-local format and checksum validators with exact parity to the Global Format Tools MCP server (v0.1.16).</p>
       </div>
       <nav class="footer-nav" aria-label="Footer">
         <a href="#toolkit">Toolkit</a>

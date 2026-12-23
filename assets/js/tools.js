@@ -1,6 +1,6 @@
 /*!
  * Global Format Tools — browser-local engine
- * Mirrors the live "Global Format Tools" MCP server (v0.1.14, data_version 2026-12-20).
+ * Mirrors the live "Global Format Tools" MCP server (v0.1.16, data_version 2026-12-20).
  * Everything here runs in the browser. No input is ever transmitted or stored.
  * UMD wrapper: window.GlobalFormatTools in browsers, module.exports in Node (tests).
  */
@@ -36,6 +36,9 @@
   var BUSINESS_DAYS_DISCLAIMER =
     'Weekday arithmetic only; not a legal or contractual deadline calculation.';
   var BUSINESS_DAYS_EXCLUDES = 'weekends only; public holidays not included';
+  // v0.1.16: unsupported_country / not_applicable leave valid_format null (not judged) and say so in hint.
+  var VALID_FORMAT_NULL_HINT =
+    'valid_format is null (not false): the format was not judged, so do not report this input as invalid.';
 
   /* ------------------------------------------------------------------ *
    * Reference tables (extracted from live tools/call responses)
@@ -171,6 +174,12 @@
     COUNTRY_BY_NAME[c.name.toLowerCase()] = c;
   });
 
+  // Supported-code lists returned with unsupported_country responses (v0.1.16), in server order.
+  var SUPPORTED_IBAN_CODES = Object.keys(IBAN_LENGTHS);
+  var SUPPORTED_POSTAL_CODES = Object.keys(POSTAL_PATTERNS).filter(function (k) { return POSTAL_PATTERNS[k]; });
+  var SUPPORTED_COUNTRY_CODES = COUNTRY_FACTS.map(function (c) { return c.code; });
+  var SUPPORTED_CALLING_CODES = Object.keys(PHONE_CODES).map(function (c) { return '+' + c; }).sort();
+
   /* ------------------------------------------------------------------ *
    * Shared helpers
    * ------------------------------------------------------------------ */
@@ -263,10 +272,11 @@
     if (!expected) {
       return {
         status: 'unsupported_country',
-        valid_format: false,
+        valid_format: null,
         country_code: country,
-        hint: country === 'UK' ? IBAN_HINT_UK : IBAN_HINT_COUNTRY,
+        hint: (country === 'UK' ? IBAN_HINT_UK : IBAN_HINT_COUNTRY) + ' ' + VALID_FORMAT_NULL_HINT,
         reason: 'Country is not in the supported IBAN length table; this is not a judgment that the IBAN is invalid.',
+        supported_country_codes: SUPPORTED_IBAN_CODES,
         masked: masked,
         data_version: DATA_VERSION,
         disclaimer: VALIDATION_DISCLAIMER
@@ -323,12 +333,14 @@
     if (!matched) {
       return {
         status: 'unsupported_country',
-        valid_format: false,
+        valid_format: null,
         reason: 'Calling code is not in the supported table; E.164 shape itself is valid.',
         e164_shape_ok: true,
+        supported_calling_codes: SUPPORTED_CALLING_CODES,
         masked: masked,
         data_version: DATA_VERSION,
-        disclaimer: VALIDATION_DISCLAIMER
+        disclaimer: VALIDATION_DISCLAIMER,
+        hint: VALID_FORMAT_NULL_HINT
       };
     }
 
@@ -406,10 +418,11 @@
     if (!Object.prototype.hasOwnProperty.call(POSTAL_PATTERNS, resolved)) {
       return {
         status: 'unsupported_country',
-        valid_format: false,
+        valid_format: null,
         country_code: resolved,
-        hint: VALIDATION_HINT_COUNTRY,
+        hint: VALIDATION_HINT_COUNTRY + ' ' + VALID_FORMAT_NULL_HINT,
         reason: 'Postal pattern is not in the supported table.',
+        supported_country_codes: SUPPORTED_POSTAL_CODES,
         data_version: DATA_VERSION,
         disclaimer: VALIDATION_DISCLAIMER
       };
@@ -419,11 +432,12 @@
     if (pattern === null) {
       return {
         status: 'not_applicable',
-        valid_format: false,
+        valid_format: null,
         country_code: resolved,
         reason: 'This country/territory does not use domestic postal codes in this dataset.',
         data_version: DATA_VERSION,
-        disclaimer: VALIDATION_DISCLAIMER
+        disclaimer: VALIDATION_DISCLAIMER,
+        hint: VALID_FORMAT_NULL_HINT
       };
     }
 
@@ -639,10 +653,11 @@
     if (!row) {
       return {
         status: 'unsupported_country',
-        valid_format: false,
+        valid_format: null,
         country_code: cc,
-        hint: cc === 'KOREA' ? KOREA_HINT_COUNTRY_FACTS : VALIDATION_HINT_COUNTRY,
+        hint: (cc === 'KOREA' ? KOREA_HINT_COUNTRY_FACTS : VALIDATION_HINT_COUNTRY) + ' ' + VALID_FORMAT_NULL_HINT,
         reason: 'Country is not in the supported static table.',
+        supported_country_codes: SUPPORTED_COUNTRY_CODES,
         data_version: DATA_VERSION,
         disclaimer: VALIDATION_DISCLAIMER
       };
@@ -928,6 +943,10 @@
     POSTAL_PATTERNS: POSTAL_PATTERNS,
     POSTAL_ALPHA3: POSTAL_ALPHA3,
     COUNTRY_FACTS: COUNTRY_FACTS,
+    SUPPORTED_IBAN_CODES: SUPPORTED_IBAN_CODES,
+    SUPPORTED_POSTAL_CODES: SUPPORTED_POSTAL_CODES,
+    SUPPORTED_COUNTRY_CODES: SUPPORTED_COUNTRY_CODES,
+    SUPPORTED_CALLING_CODES: SUPPORTED_CALLING_CODES,
     TOOL_NAMES: TOOL_NAMES,
     TOOL_SPECS: TOOL_SPECS,
     execute: execute,

@@ -130,7 +130,7 @@ check(
 );
 check(
   'v0.1.7 iban UK keeps UK with hint',
-  engine.execute('iban_format_validate', { iban: 'UK89370400440532013000' }).result.hint === 'Use ISO alpha-2 GB instead of UK.'
+  engine.execute('iban_format_validate', { iban: 'UK89370400440532013000' }).result.hint.indexOf('Use ISO alpha-2 GB instead of UK.') === 0
 );
 check(
   'v0.1.7 phone national number hint',
@@ -190,6 +190,25 @@ check(
   'v0.1.12 country name input capped at 40 characters',
   /max 40 characters/.test(engine.execute('country_facts', { country_code: 'A'.repeat(41) }).error || '')
 );
+
+// v0.1.16 parity invariants (also covered by the live fixtures above).
+const NULL_HINT = 'valid_format is null (not false): the format was not judged, so do not report this input as invalid.';
+const v16 = {
+  iban: engine.execute('iban_format_validate', { iban: 'AD89370400440532013000' }).result,
+  phone: engine.execute('phone_format_validate', { phone: '+2121234567' }).result,
+  postalUnsupported: engine.execute('postal_format_validate', { country_code: 'AD', postal_code: '12345' }).result,
+  postalNA: engine.execute('postal_format_validate', { country_code: 'AE', postal_code: '12345' }).result,
+  country: engine.execute('country_facts', { country_code: '0' }).result
+};
+check('v0.1.16 iban unsupported valid_format null + hint', v16.iban.status === 'unsupported_country' && v16.iban.valid_format === null && v16.iban.hint.endsWith(NULL_HINT));
+check('v0.1.16 iban supported_country_codes 40', Array.isArray(v16.iban.supported_country_codes) && v16.iban.supported_country_codes.length === 40);
+check('v0.1.16 phone unsupported valid_format null + hint', v16.phone.status === 'unsupported_country' && v16.phone.valid_format === null && v16.phone.hint === NULL_HINT);
+check('v0.1.16 phone supported_calling_codes 29', Array.isArray(v16.phone.supported_calling_codes) && v16.phone.supported_calling_codes.length === 29);
+check('v0.1.16 postal unsupported valid_format null + hint', v16.postalUnsupported.status === 'unsupported_country' && v16.postalUnsupported.valid_format === null && v16.postalUnsupported.hint.endsWith(NULL_HINT));
+check('v0.1.16 postal supported_country_codes 24', Array.isArray(v16.postalUnsupported.supported_country_codes) && v16.postalUnsupported.supported_country_codes.length === 24);
+check('v0.1.16 postal not_applicable valid_format null + hint', v16.postalNA.status === 'not_applicable' && v16.postalNA.valid_format === null && v16.postalNA.hint === NULL_HINT);
+check('v0.1.16 country_facts unsupported valid_format null + hint', v16.country.status === 'unsupported_country' && v16.country.valid_format === null && v16.country.hint.endsWith(NULL_HINT));
+check('v0.1.16 country_facts supported_country_codes 37', Array.isArray(v16.country.supported_country_codes) && v16.country.supported_country_codes.length === 37);
 
 let assertionFail = 0;
 for (const a of assertions) {
