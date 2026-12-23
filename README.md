@@ -93,6 +93,8 @@ Runs at **1280×900** and **390×844** (plus a 320px overflow sanity check) and 
 - 0 horizontal overflow on home, every tool panel, privacy page, 320px
 - 0 interactive targets smaller than 32×32 px (links, buttons, inputs, summaries, tabs)
 - initial IBAN sample result, each tool's Sample flow, invalid email path, identifier kind switching, business-days add mode (`2026-12-28`), postal `not_applicable`, country browse grid, search filter, MCP config tabs, privacy page statement.
+- server `hint` / `warnings` text rendered in a visible Hint line (e.g. national phone → E.164 conversion hint, `add_days: 0` weekend warning, `valid_format: null` unsupported note) and hidden again for clean results.
+- unsupported-country checks use the neutral (not-judged) icon instead of a failure mark.
 
 Screenshots can be written with `SHOTS=/some/dir node tests/e2e.js`.
 

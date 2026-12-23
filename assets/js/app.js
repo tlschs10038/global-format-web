@@ -210,7 +210,7 @@
         summary = res.reason;
         checks = [
           { ok: true, label: 'E.164 shape', detail: '+ followed by 7–15 digits, first non-zero' },
-          { ok: false, label: 'Calling code table', detail: 'Not among the 29 supported calling codes' }
+          { ok: null, label: 'Calling code table', detail: 'Not among the 29 supported calling codes — the format was not judged' }
         ];
       } else {
         tone = 'bad';
@@ -268,7 +268,7 @@
         summary = res.reason;
         checks = [
           { ok: true, label: 'Country code', detail: res.country_code },
-          { ok: false, label: 'Supported postal table', detail: 'Not among the 26 supported countries' }
+          { ok: null, label: 'Supported postal table', detail: 'Not among the 26 supported countries — the format was not judged' }
         ];
         metrics = [['Country code', res.country_code]];
       } else {
@@ -402,7 +402,7 @@
         tone: 'warn',
         badge: 'Not in table',
         summary: res.reason,
-        checks: [{ ok: false, label: 'Supported country table', detail: 'Not among the 37 supported countries' }],
+        checks: [{ ok: null, label: 'Supported country table', detail: 'Not among the 37 supported countries — the format was not judged' }],
         metrics: [['Input code', String(args.country_code || '').trim().toUpperCase()]]
       };
     },
@@ -553,6 +553,7 @@
       els.result.dataset.tone = 'bad';
       els.badgeText.textContent = 'Invalid input';
       els.summary.textContent = errText;
+      hideHint(state);
       els.checks.hidden = true;
       els.metrics.hidden = true;
       els.disclaimer.hidden = true;
@@ -569,6 +570,7 @@
     els.result.dataset.tone = view.tone;
     els.badgeText.textContent = view.badge;
     els.summary.textContent = view.summary;
+    renderHint(state, res);
 
     els.checks.textContent = '';
     if (view.checks && view.checks.length) {
@@ -614,12 +616,44 @@
     els.body.hidden = false;
   }
 
+  function hintText(res) {
+    var parts = [];
+    if (typeof res.hint === 'string' && res.hint.trim()) parts.push(res.hint.trim());
+    if (Array.isArray(res.warnings)) {
+      res.warnings.forEach(function (w) {
+        if (typeof w === 'string' && w.trim()) parts.push(w.trim());
+      });
+    }
+    return parts.join(' ');
+  }
+
+  function hideHint(state) {
+    var hint = state.els.hint;
+    if (!hint) return;
+    hint.textContent = '';
+    hint.hidden = true;
+  }
+
+  function renderHint(state, res) {
+    var hint = state.els.hint;
+    if (!hint) return;
+    var text = hintText(res);
+    if (text) {
+      hint.textContent = text;
+      hint.hidden = false;
+    } else {
+      hint.textContent = '';
+      hint.hidden = true;
+    }
+  }
+
   function setIdle(state) {
     var els = state.els;
     state.lastCopy = null;
     els.result.dataset.tone = 'idle';
     els.badgeText.textContent = 'Waiting for input';
     els.summary.textContent = state.idleSummary;
+    hideHint(state);
     els.checks.hidden = true;
     els.metrics.hidden = true;
     els.rawDetails.hidden = true;
@@ -745,6 +779,7 @@
         result: $('[data-result]', panel),
         badgeText: $('[data-badge-text]', panel),
         summary: $('[data-summary]', panel),
+        hint: $('[data-hint]', panel),
         body: $('.result-body', panel),
         checks: $('[data-checks]', panel),
         metrics: $('[data-metrics]', panel),

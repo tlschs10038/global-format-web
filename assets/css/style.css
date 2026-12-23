@@ -689,6 +689,24 @@ input[type="number"] { font-variant-numeric: tabular-nums; }
   overflow-wrap: anywhere;
 }
 
+.result-hint {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--warn-line);
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.result-hint::before {
+  content: "Hint — ";
+  font-weight: 620;
+  color: var(--warn);
+}
+.result-hint[hidden] { display: none; }
+
 .result-body {
   display: grid;
   gap: 14px;

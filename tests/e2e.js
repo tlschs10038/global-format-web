@@ -201,6 +201,43 @@ async function runViewport(browser, base, name, width, height) {
   const bdSummary = await page.$eval('#panel-business-days [data-summary]', (el) => el.textContent);
   if (!/2026-12-28/.test(bdSummary)) note(`[${name}] business add summary unexpected: ${bdSummary}`);
 
+  // Business days: zero-day add on a weekend exposes the server warning in the hint line.
+  const setBd = async (sel, value) => {
+    await page.$eval(sel, (el, v) => {
+      el.value = v;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }, value);
+  };
+  await setBd('#bd-start', '2026-12-26');
+  await setBd('#bd-add', '0');
+  await waitBadge(page, '#panel-business-days', 'Calculated');
+  const bdHint = await page.$eval('#panel-business-days [data-hint]', (el) => ({ hidden: el.hidden, text: el.textContent }));
+  if (bdHint.hidden || !/weekend/i.test(bdHint.text)) note(`[${name}] business zero-day warning hint missing: ${JSON.stringify(bdHint)}`);
+
+  // Phone: national format shows the server hint (how to convert to E.164).
+  await page.click('#tab-phone');
+  await page.click('#phone-input', { clickCount: 3 });
+  await page.type('#phone-input', '010-1234-5678');
+  await waitBadge(page, '#panel-phone', 'Invalid format');
+  const phoneHint = await page.$eval('#panel-phone [data-hint]', (el) => ({ hidden: el.hidden, text: el.textContent }));
+  if (phoneHint.hidden || !/E\.164 needs \+ and country code/.test(phoneHint.text)) note(`[${name}] phone national hint missing: ${JSON.stringify(phoneHint)}`);
+  await page.click('#panel-phone [data-action="sample"]');
+  await waitBadge(page, '#panel-phone', 'Valid format');
+  const phoneHintAfter = await page.$eval('#panel-phone [data-hint]', (el) => el.hidden);
+  if (!phoneHintAfter) note(`[${name}] phone hint should hide for a valid result`);
+
+  // Phone: unsupported calling code is "not judged" — null valid_format in hint, neutral check icon.
+  await page.click('#phone-input', { clickCount: 3 });
+  await page.type('#phone-input', '+9991234567');
+  await waitBadge(page, '#panel-phone', 'Unsupported calling code');
+  const phoneUnsupported = await page.$eval('#panel-phone [data-hint]', (el) => ({ hidden: el.hidden, text: el.textContent }));
+  if (phoneUnsupported.hidden || !/valid_format is null \(not false\)/.test(phoneUnsupported.text)) note(`[${name}] phone unsupported hint missing: ${JSON.stringify(phoneUnsupported)}`);
+  const neutralIcons = await page.$$eval('#panel-phone [data-checks] .ic-skip', (els) => els.length);
+  if (neutralIcons < 1) note(`[${name}] phone unsupported check should use the neutral icon`);
+  await page.click('#panel-phone [data-action="sample"]');
+  await waitBadge(page, '#panel-phone', 'Valid format');
+
   // Postal not_applicable and unsupported country paths.
   await page.click('#tab-postal');
   await page.click('#postal-cc', { clickCount: 3 });
@@ -208,6 +245,8 @@ async function runViewport(browser, base, name, width, height) {
   await page.click('#postal-code', { clickCount: 3 });
   await page.type('#postal-code', '00000');
   await waitBadge(page, '#panel-postal', 'Not applicable');
+  const postalHint = await page.$eval('#panel-postal [data-hint]', (el) => ({ hidden: el.hidden, text: el.textContent }));
+  if (postalHint.hidden || !/valid_format is null \(not false\)/.test(postalHint.text)) note(`[${name}] postal not_applicable hint missing: ${JSON.stringify(postalHint)}`);
 
   // Country browse grid.
   await page.click('#tab-country');
