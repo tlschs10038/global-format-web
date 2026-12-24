@@ -1,6 +1,6 @@
 /*!
  * Global Format Tools — browser-local engine
- * Mirrors the live "Global Format Tools" MCP server (v0.1.16, data_version 2026-12-20).
+ * Mirrors the live "Global Format Tools" MCP server (v0.1.18, data_version 2026-12-20).
  * Everything here runs in the browser. No input is ever transmitted or stored.
  * UMD wrapper: window.GlobalFormatTools in browsers, module.exports in Node (tests).
  */
@@ -39,6 +39,8 @@
   // v0.1.16: unsupported_country / not_applicable leave valid_format null (not judged) and say so in hint.
   var VALID_FORMAT_NULL_HINT =
     'valid_format is null (not false): the format was not judged, so do not report this input as invalid.';
+  // v0.1.17: every successful response carries human_page — the human-facing page for the tool.
+  var HUMAN_PAGE_BASE = 'https://tlschs10038.github.io/global-format-web/?utm_source=mcp&utm_medium=ai_agent&utm_campaign=';
 
   /* ------------------------------------------------------------------ *
    * Reference tables (extracted from live tools/call responses)
@@ -168,11 +170,19 @@
   var COUNTRY_BY_A2 = {};
   var COUNTRY_BY_A3 = {};
   var COUNTRY_BY_NAME = {};
+  var COUNTRY_BY_NUMERIC = {};
   COUNTRY_FACTS.forEach(function (c) {
     COUNTRY_BY_A2[c.code] = c;
     COUNTRY_BY_A3[c.alpha3] = c;
     COUNTRY_BY_NAME[c.name.toLowerCase()] = c;
+    COUNTRY_BY_NUMERIC[c.numeric] = c;
   });
+
+  // v0.1.18: ISO 3166 numeric codes (1-3 digits, zero-padded to 3) resolve like alpha-2/alpha-3.
+  function numericCountry(raw) {
+    if (!/^\d{1,3}$/.test(raw)) return null;
+    return COUNTRY_BY_NUMERIC[('000' + raw).slice(-3)] || null;
+  }
 
   // Supported-code lists returned with unsupported_country responses (v0.1.16), in server order.
   var SUPPORTED_IBAN_CODES = Object.keys(IBAN_LENGTHS);
@@ -389,6 +399,7 @@
     var pc = String(postalCode).trim().toUpperCase();
     var resolved = null;
     var byName = COUNTRY_BY_NAME[rawCc.toLowerCase()];
+    var byNumeric = numericCountry(rawCc);
 
     if (/^[A-Z]{2}$/.test(cc)) {
       resolved = cc === 'UK' ? 'GB' : cc;
@@ -396,6 +407,8 @@
       resolved = POSTAL_ALPHA3[cc];
     } else if (byName) {
       resolved = byName.code;
+    } else if (byNumeric) {
+      resolved = byNumeric.code;
     } else if (cc === 'KOREA') {
       return {
         status: 'invalid_format',
@@ -459,11 +472,16 @@
   var EMAIL_LABEL_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
   var EMAIL_TLD_RE = /^[A-Za-z]{2,}$/;
 
+  function emailDomainPart(rest) {
+    // v0.1.18: the domain ends at the first '>' (display names like "Park <a@b.com>") and is trimmed.
+    return rest.split('>')[0].trim();
+  }
+
   function isValidEmail(s) {
     var parts = s.split('@');
     if (parts.length !== 2) return false;
     var local = parts[0];
-    var domain = parts[1];
+    var domain = emailDomainPart(parts[1]);
     if (local.length < 1 || local.length > 64) return false;
     if (!EMAIL_LOCAL_RE.test(local)) return false;
     if (domain.length < 1 || domain.length > 253) return false;
@@ -482,7 +500,7 @@
     var parts = s.split('@');
     var hasSingleAt = parts.length === 2;
     var local = parts[0] || '';
-    var domain = parts.length >= 2 ? parts[parts.length - 1] : '';
+    var domain = hasSingleAt ? emailDomainPart(parts[1]) : '';
     var localLength = local.length;
     var localOk = hasSingleAt && localLength >= 1 && localLength <= 64 && EMAIL_LOCAL_RE.test(local);
     var labels = domain.split('.');
@@ -509,7 +527,8 @@
   function validateEmail(email) {
     var s = String(email).trim();
     var parts = s.split('@');
-    var domain = parts.length === 2 && parts[1] !== '' ? parts[1].toLowerCase() : null;
+    var domainPart = parts.length === 2 ? emailDomainPart(parts[1]) : '';
+    var domain = parts.length === 2 && domainPart !== '' ? domainPart.toLowerCase() : null;
     var valid = isValidEmail(s);
     if (valid) {
       return {
@@ -649,7 +668,7 @@
     var raw = String(countryCode).trim();
     var cc = raw.toUpperCase();
     if (cc === 'UK') cc = 'GB';
-    var row = COUNTRY_BY_A2[cc] || COUNTRY_BY_A3[cc] || COUNTRY_BY_NAME[raw.toLowerCase()];
+    var row = COUNTRY_BY_A2[cc] || COUNTRY_BY_A3[cc] || COUNTRY_BY_NAME[raw.toLowerCase()] || numericCountry(raw);
     if (!row) {
       return {
         status: 'unsupported_country',
@@ -877,6 +896,14 @@
    * Returns {ok:true, result:{...}} or {ok:false, error:"Error: ..."}.
    */
   function execute(name, args) {
+    var out = executeRaw(name, args);
+    if (out.ok && out.result && typeof out.result === 'object') {
+      out.result.human_page = HUMAN_PAGE_BASE + name; // v0.1.17: human hand-off link, last field
+    }
+    return out;
+  }
+
+  function executeRaw(name, args) {
     var spec = TOOL_SPECS[name];
     if (!spec) return { ok: false, error: 'Error: Unknown tool: ' + name };
     args = args || {};
@@ -935,6 +962,7 @@
 
   return {
     DATA_VERSION: DATA_VERSION,
+    HUMAN_PAGE_BASE: HUMAN_PAGE_BASE,
     VALIDATION_DISCLAIMER: VALIDATION_DISCLAIMER,
     COUNTRY_DISCLAIMER: COUNTRY_DISCLAIMER,
     BUSINESS_DAYS_DISCLAIMER: BUSINESS_DAYS_DISCLAIMER,

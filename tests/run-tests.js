@@ -210,6 +210,33 @@ check('v0.1.16 postal not_applicable valid_format null + hint', v16.postalNA.sta
 check('v0.1.16 country_facts unsupported valid_format null + hint', v16.country.status === 'unsupported_country' && v16.country.valid_format === null && v16.country.hint.endsWith(NULL_HINT));
 check('v0.1.16 country_facts supported_country_codes 37', Array.isArray(v16.country.supported_country_codes) && v16.country.supported_country_codes.length === 37);
 
+// v0.1.17 / v0.1.18 parity invariants (also covered by the live fixtures above).
+const HP = 'https://tlschs10038.github.io/global-format-web/?utm_source=mcp&utm_medium=ai_agent&utm_campaign=';
+const hpCalls = {
+  iban_format_validate: { iban: 'DE89370400440532013000' },
+  phone_format_validate: { phone: '+821012345678' },
+  postal_format_validate: { country_code: 'US', postal_code: '94105' },
+  email_format_validate: { email: 'name@example.com' },
+  identifier_checksum_validate: { kind: 'isin', value: 'US0378331005' },
+  country_facts: { country_code: 'KR' },
+  business_days: { start_date: '2026-12-21', add_days: 3 }
+};
+for (const [name, args] of Object.entries(hpCalls)) {
+  const out = engine.execute(name, args).result;
+  check('v0.1.17 human_page on ' + name, out && out.human_page === HP + name);
+}
+check('v0.1.17 no human_page on error', engine.execute('country_facts', {}).ok === false);
+const v18emailName = engine.execute('email_format_validate', { email: 'Park <a@b.com>' }).result;
+check('v0.1.18 email display-name domain cleaned', v18emailName.valid_format === false && v18emailName.domain === 'b.com');
+check('v0.1.18 email angle brackets dropped (<a@example.com>)', engine.execute('email_format_validate', { email: '<a@example.com>' }).result.domain === 'example.com');
+check('v0.1.18 email trailing > valid (a@example.com>)', engine.execute('email_format_validate', { email: 'a@example.com>' }).result.valid_format === true && engine.execute('email_format_validate', { email: 'a@example.com>' }).result.domain === 'example.com');
+check('v0.1.18 email no domain -> null', engine.execute('email_format_validate', { email: 'plainaddress' }).result.domain === null);
+check('v0.1.18 country_facts numeric 410 -> KR', engine.execute('country_facts', { country_code: '410' }).result.country_code === 'KR');
+check('v0.1.18 country_facts numeric 840 -> US', engine.execute('country_facts', { country_code: '840' }).result.country_code === 'US');
+check('v0.1.18 country_facts numeric 36 -> AU', engine.execute('country_facts', { country_code: '36' }).result.country_code === 'AU');
+check('v0.1.18 postal numeric 840 -> US', engine.execute('postal_format_validate', { country_code: '840', postal_code: '94105' }).result.country_code === 'US');
+check('v0.1.18 postal unknown numeric 999 invalid_format', engine.execute('postal_format_validate', { country_code: '999', postal_code: '94105' }).result.status === 'invalid_format');
+
 let assertionFail = 0;
 for (const a of assertions) {
   if (!a.ok) {
