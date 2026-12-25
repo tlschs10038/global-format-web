@@ -235,7 +235,28 @@ check('v0.1.18 country_facts numeric 410 -> KR', engine.execute('country_facts',
 check('v0.1.18 country_facts numeric 840 -> US', engine.execute('country_facts', { country_code: '840' }).result.country_code === 'US');
 check('v0.1.18 country_facts numeric 36 -> AU', engine.execute('country_facts', { country_code: '36' }).result.country_code === 'AU');
 check('v0.1.18 postal numeric 840 -> US', engine.execute('postal_format_validate', { country_code: '840', postal_code: '94105' }).result.country_code === 'US');
-check('v0.1.18 postal unknown numeric 999 invalid_format', engine.execute('postal_format_validate', { country_code: '999', postal_code: '94105' }).result.status === 'invalid_format');
+// v0.1.19 / v0.1.20 parity invariants (also covered by the live fixtures above).
+const v120 = {
+  numeric999: engine.execute('postal_format_validate', { country_code: '999', postal_code: '12345' }).result,
+  numeric1: engine.execute('postal_format_validate', { country_code: '1', postal_code: '12345' }).result,
+  numeric0: engine.execute('postal_format_validate', { country_code: '0', postal_code: '12345' }).result,
+  alpha3: engine.execute('postal_format_validate', { country_code: 'ARG', postal_code: '12345' }).result,
+  alpha4: engine.execute('postal_format_validate', { country_code: 'ABCD', postal_code: '12345' }).result,
+  longAlpha: engine.execute('postal_format_validate', { country_code: 'A'.repeat(40), postal_code: '12345' }).result,
+  korea: engine.execute('postal_format_validate', { country_code: 'Korea', postal_code: '12345' }).result,
+  malformed: engine.execute('postal_format_validate', { country_code: '12345', postal_code: '12345' }).result,
+  oneLetter: engine.execute('postal_format_validate', { country_code: 'Q', postal_code: '94105' }).result,
+  idn: engine.execute('postal_format_validate', { country_code: 'IDN', postal_code: '12345' }).result,
+  numeric410: engine.execute('postal_format_validate', { country_code: '410', postal_code: '04524' }).result
+};
+check('v0.1.19 postal unknown numeric 999 unsupported_country valid_format null', v120.numeric999.status === 'unsupported_country' && v120.numeric999.valid_format === null && v120.numeric999.country_code === '999' && v120.numeric999.reason.indexOf('Numeric country_code') === 0 && v120.numeric999.hint.endsWith(NULL_HINT));
+check('v0.1.19 postal unknown numeric 1 / 0 unsupported_country', v120.numeric1.status === 'unsupported_country' && v120.numeric0.status === 'unsupported_country' && v120.numeric1.valid_format === null);
+check('v0.1.20 postal unknown alpha-3/alpha codes unsupported_country valid_format null', v120.alpha3.status === 'unsupported_country' && v120.alpha3.valid_format === null && v120.alpha3.country_code === 'ARG' && v120.alpha4.status === 'unsupported_country' && v120.longAlpha.status === 'unsupported_country');
+check('v0.1.20 postal Korea ambiguity unsupported_country with null hint', v120.korea.status === 'unsupported_country' && v120.korea.valid_format === null && v120.korea.country_code === 'KOREA' && v120.korea.hint.indexOf('Korea is ambiguous') === 0 && v120.korea.hint.endsWith(NULL_HINT));
+check('v0.1.20 postal malformed country_code invalid_format with new reason', v120.malformed.status === 'invalid_format' && v120.malformed.valid_format === false && v120.malformed.reason === 'country_code must be ISO alpha-2 (supported alpha-3 or exact country name also accepted).' && v120.malformed.country_code === undefined);
+check('v0.1.20 postal one-letter code invalid_format new reason', v120.oneLetter.status === 'invalid_format' && v120.oneLetter.reason === 'country_code must be ISO alpha-2 (supported alpha-3 or exact country name also accepted).');
+check('v0.1.20 postal alpha-3 of non-postal country resolves then unsupported pattern', v120.idn.status === 'unsupported_country' && v120.idn.country_code === 'ID' && v120.idn.reason === 'Postal pattern is not in the supported table.');
+check('v0.1.20 postal numeric 410 still resolves to KR', v120.numeric410.country_code === 'KR' && v120.numeric410.valid_format === true);
 
 let assertionFail = 0;
 for (const a of assertions) {

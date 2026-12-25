@@ -1,6 +1,6 @@
 /*!
  * Global Format Tools — browser-local engine
- * Mirrors the live "Global Format Tools" MCP server (v0.1.18, data_version 2026-12-20).
+ * Mirrors the live "Global Format Tools" MCP server (v0.1.20, data_version 2026-12-20).
  * Everything here runs in the browser. No input is ever transmitted or stored.
  * UMD wrapper: window.GlobalFormatTools in browsers, module.exports in Node (tests).
  */
@@ -18,6 +18,11 @@
   var VALIDATION_DISCLAIMER =
     'Format/checksum only; does not verify existence, issuance, ownership or usability. Inputs are not stored; identifier responses are masked.';
   var VALIDATION_HINT_COUNTRY = 'Use ISO alpha-2 (UK → GB).';
+  var VALIDATION_HINT_COUNTRY_ALPHA3 = 'Use ISO alpha-2 (e.g. US, KR), a supported alpha-3, or an exact supported country name.';
+  var VALIDATION_HINT_NUMERIC = 'Use ISO alpha-2 (e.g. US, KR) or a supported ISO numeric country code.';
+  var POSTAL_REASON_INVALID_CC = 'country_code must be ISO alpha-2 (supported alpha-3 or exact country name also accepted).';
+  var POSTAL_REASON_COUNTRY = 'Country is not in the supported postal table; the postal format was not judged.';
+  var POSTAL_REASON_NUMERIC = 'Numeric country_code is not in the supported table; the postal format was not judged.';
   var IBAN_HINT_COUNTRY = 'Use ISO alpha-2 country codes.';
   var IBAN_HINT_UK = 'Use ISO alpha-2 GB instead of UK.';
   var PHONE_HINT_E164 =
@@ -400,29 +405,49 @@
     var resolved = null;
     var byName = COUNTRY_BY_NAME[rawCc.toLowerCase()];
     var byNumeric = numericCountry(rawCc);
+    var alphaOnly = /^[A-Za-z]+$/.test(rawCc);
 
-    if (/^[A-Z]{2}$/.test(cc)) {
-      resolved = cc === 'UK' ? 'GB' : cc;
-    } else if (POSTAL_ALPHA3[cc]) {
-      resolved = POSTAL_ALPHA3[cc];
-    } else if (byName) {
+    if (byName) {
       resolved = byName.code;
-    } else if (byNumeric) {
-      resolved = byNumeric.code;
-    } else if (cc === 'KOREA') {
-      return {
-        status: 'invalid_format',
-        valid_format: false,
-        reason: 'country_code must be ISO alpha-2.',
-        hint: KOREA_HINT_POSTAL,
-        data_version: DATA_VERSION,
-        disclaimer: VALIDATION_DISCLAIMER
-      };
+    } else if (/^[A-Za-z]{2}$/.test(rawCc)) {
+      resolved = cc === 'UK' ? 'GB' : cc;
+    } else if (alphaOnly && rawCc.length >= 3) {
+      // v0.1.20: alpha-3 (supported postal alpha-3 or a country in the facts table) or a longer alpha code.
+      resolved = POSTAL_ALPHA3[cc] || (COUNTRY_BY_A3[cc] ? COUNTRY_BY_A3[cc].code : null);
+      if (!resolved) {
+        return {
+          status: 'unsupported_country',
+          valid_format: null,
+          country_code: cc,
+          hint: (cc === 'KOREA' ? KOREA_HINT_POSTAL : VALIDATION_HINT_COUNTRY_ALPHA3) + ' ' + VALID_FORMAT_NULL_HINT,
+          reason: POSTAL_REASON_COUNTRY,
+          supported_country_codes: SUPPORTED_POSTAL_CODES,
+          data_version: DATA_VERSION,
+          disclaimer: VALIDATION_DISCLAIMER
+        };
+      }
+    } else if (/^\d{1,3}$/.test(rawCc)) {
+      // v0.1.19: a numeric country code not in the table is unsupported_country with valid_format null.
+      if (byNumeric) {
+        resolved = byNumeric.code;
+      } else {
+        return {
+          status: 'unsupported_country',
+          valid_format: null,
+          country_code: rawCc,
+          hint: VALIDATION_HINT_NUMERIC + ' ' + VALID_FORMAT_NULL_HINT,
+          reason: POSTAL_REASON_NUMERIC,
+          supported_country_codes: SUPPORTED_POSTAL_CODES,
+          data_version: DATA_VERSION,
+          disclaimer: VALIDATION_DISCLAIMER
+        };
+      }
     } else {
+      // v0.1.20: outside ISO alpha-2 / alpha-3 / exact name / 1-3 digit numeric form.
       return {
         status: 'invalid_format',
         valid_format: false,
-        reason: 'country_code must be ISO alpha-2.',
+        reason: POSTAL_REASON_INVALID_CC,
         data_version: DATA_VERSION,
         disclaimer: VALIDATION_DISCLAIMER
       };
