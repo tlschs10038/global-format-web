@@ -46,7 +46,7 @@
     "browserRequirements": "Requires JavaScript. Runs entirely client-side.",
     "isAccessibleForFree": true,
     "inLanguage": "en",
-    "softwareVersion": "0.1.20",
+    "softwareVersion": "0.1.23",
     "featureList": [
       "IBAN format and mod-97 checksum validator (40 countries)",
       "E.164 phone number format validator (29 calling codes)",
@@ -103,7 +103,7 @@
         "name": "Do the results match the Global Format Tools MCP server?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Each tool mirrors the live server (global-format-tools v0.1.20, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,351 recorded MCP responses and requires an exact match."
+          "text": "The live server is global-format-tools v0.1.23 (data version 2026-12-20). Browser results match the 1,351 MCP responses recorded from v0.1.20 — status values, masked outputs, disclaimers, hints and error messages — and the release test suite requires an exact match. The v0.1.21–v0.1.23 server changes apply to the MCP endpoint: postal codes and country facts accept a calling code unique to one supported country (e.g. +82 → KR; shared +1/+7 stay unsupported_country with valid_format null), unresolved postal country codes return unsupported_country instead of invalid_format, error responses include human_page, and business_days takes no country argument."
         }
       },
       {
@@ -127,7 +127,7 @@
         "name": "How does the business days calculator treat weekends and holidays?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Weekdays are Monday to Friday. Counting mode includes both the start and end date and skips Saturdays and Sundays; add mode moves forward or backward over weekends. Public holidays are not excluded, so the result is not a legal or contractual deadline."
+          "text": "Weekdays are Monday to Friday. Counting mode includes both the start and end date and skips Saturdays and Sundays; add mode moves forward or backward over weekends. Public holidays are not excluded, so the result is not a legal or contractual deadline. The MCP tool takes no country argument: passing one returns an unknown_argument error, and the message points Korean public-holiday questions to Korea Tools korea_holidays (holiday list) or korea_date_calc (business days excluding Korean holidays) at korea-tools.tlschs10038.workers.dev/mcp."
         }
       },
       {
@@ -157,7 +157,7 @@
         </svg>
         <span class="brand-text">
           <span class="brand-name">Global Format Tools</span>
-          <span class="brand-tag">MCP v0.1.20 parity</span>
+          <span class="brand-tag">MCP v0.1.23</span>
         </span>
       </a>
       <nav class="top-nav" aria-label="Primary">
@@ -649,7 +649,7 @@
             </div>
             <ul class="mcp-facts" role="list">
               <li><span class="fact-k">Protocol</span><span class="fact-v">MCP Streamable HTTP · JSON-RPC 2.0 · stateless</span></li>
-              <li><span class="fact-k">Server</span><span class="fact-v">global-format-tools v0.1.20 · 7 read-only tools</span></li>
+              <li><span class="fact-k">Server</span><span class="fact-v">global-format-tools v0.1.23 · 7 read-only tools</span></li>
               <li><span class="fact-k">Access</span><span class="fact-v">Free · no authentication · no API key</span></li>
               <li><span class="fact-k">Privacy</span><span class="fact-v">Inputs are not stored; identifier responses are masked</span></li>
             </ul>
@@ -774,7 +774,7 @@
           </details>
           <details>
             <summary>Do the results match the Global Format Tools MCP server?</summary>
-            <div class="faq-answer"><p>Yes. Each tool mirrors the live server (global-format-tools v0.1.20, data version 2026-12-20), including status values, masked outputs, disclaimers and error messages. The release test suite replays 1,351 recorded MCP responses and requires an exact match.</p></div>
+            <div class="faq-answer"><p>The live server is global-format-tools v0.1.23 (data version 2026-12-20). Browser results match the 1,351 MCP responses recorded from v0.1.20 — status values, masked outputs, disclaimers, hints and error messages — and the release test suite requires an exact match. The v0.1.21–v0.1.23 server changes apply to the MCP endpoint: postal codes and country facts accept a calling code unique to one supported country (e.g. +82 → KR; shared +1/+7 stay unsupported_country with valid_format null), unresolved postal country codes return unsupported_country instead of invalid_format, error responses include human_page, and business_days takes no country argument.</p></div>
           </details>
           <details>
             <summary>Why is the value shown with asterisks?</summary>
@@ -786,7 +786,7 @@
           </details>
           <details>
             <summary>How does the business days calculator treat weekends and holidays?</summary>
-            <div class="faq-answer"><p>Weekdays are Monday to Friday. Counting mode includes both the start and end date and skips Saturdays and Sundays; add mode moves forward or backward over weekends. Public holidays are not excluded, so the result is not a legal or contractual deadline.</p></div>
+            <div class="faq-answer"><p>Weekdays are Monday to Friday. Counting mode includes both the start and end date and skips Saturdays and Sundays; add mode moves forward or backward over weekends. Public holidays are not excluded, so the result is not a legal or contractual deadline. The MCP tool takes no country argument: passing one returns an unknown_argument error, and the message points Korean public-holiday questions to Korea Tools korea_holidays (holiday list) or korea_date_calc (business days excluding Korean holidays) at korea-tools.tlschs10038.workers.dev/mcp.</p></div>
           </details>
           <details>
             <summary>Can an AI agent run the same checks through MCP?</summary>
@@ -801,7 +801,7 @@
     <div class="wrap footer-grid">
       <div class="footer-brand">
         <p class="footer-name">Global Format Tools</p>
-        <p class="footer-blurb">Browser-local format and checksum validators with exact parity to the Global Format Tools MCP server (v0.1.20).</p>
+        <p class="footer-blurb">Browser-local format and checksum validators mirroring the Global Format Tools MCP server (live v0.1.23; browser parity set recorded from v0.1.20).</p>
       </div>
       <nav class="footer-nav" aria-label="Footer">
         <a href="#toolkit">Toolkit</a>
